@@ -137,7 +137,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 const SUPABASE_URL='https://ngiiqkhcigcnolgmttet.supabase.co', SUPABASE_KEY='sb_publishable_DwDJFaJXAtScfghhl7_RmA_Ex_cMmgY';
 const BUCKET='error-attachments', MAXB=5*1024*1024, PER=10;
 const CATS=['Electrical','Mechanical','PLC','Sensor','Pneumatic','Hydraulic','Robot','Machine Vision','Network / Communication','Servo / Inverter','MES','Other'];
-const FIELDS=[['Informasi Utama',[['title','Judul Error *','i'],['error_code','Kode Error','i'],['machine_name','Nama Mesin','i'],['production_line','Lokasi / Line Produksi','i'],['category','Kategori','c'],['occurred_at','Tanggal & Waktu Kejadian','d'],['status','Status Penanganan','s']]],
+const FIELDS=[['Informasi Utama',[['title','Judul Error *','i'],['error_code','Kode Error','i'],['machine_name','Nama / Nomor Mesin *','i'],['production_line','Lokasi / Line Produksi','i'],['category','Kategori *','c'],['occurred_at','Tanggal & Waktu Kejadian','d'],['status','Status Penanganan','s']]],
 ['Deskripsi Error',[['description','Deskripsi Error','t'],['symptoms','Gejala yang Ditemukan','t'],['alarm_message','Alarm / Pesan HMI / Controller','t']]],
 ['Analisis dan Solusi',[['cause_analysis','Analisis Penyebab','t'],['possible_causes','Kemungkinan Penyebab Lain','t'],['troubleshooting_steps','Langkah Troubleshooting','t'],['inspection_results','Hasil Pemeriksaan','t'],['solution','Solusi Perbaikan','t'],['verification_results','Hasil Setelah Perbaikan','t'],['additional_notes','Catatan Tambahan','t']]]];
 const LBL={};FIELDS.forEach(s=>s[1].forEach(f=>LBL[f[0]]=f[1].replace(' *','')));
@@ -170,7 +170,7 @@ function init(){
     else if(t==='d')h='<input type="datetime-local" id="e-'+k+'">';
     else if(t==='t')h='<textarea id="e-'+k+'"></textarea>';else h='<input id="e-'+k+'">';
     return '<div style="'+(t==='t'?'grid-column:1/-1':'')+'"><label>'+l+'</label>'+h+'</div>'}).join('')+'</div></div>').join('');
-  ['f-cat','f-cat2'].forEach(i=>$(i).innerHTML='<option value="">Semua</option>'+CATS.map(c=>'<option>'+c+'</option>').join(''));
+  $('f-cat').innerHTML='<option value="">MES</option>';$('f-cat').disabled=true;$('f-cat2').innerHTML='<option value="">Semua (selain MES)</option>'+CATS.filter(c=>c!=='MES').map(c=>'<option>'+c+'</option>').join('');
   addLk();if(innerWidth<=800){$('flt').open=false;$('flt2').open=false}
   db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else $('login').classList.remove('hide')});
   db.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&$('login').classList.contains('hide')===false)enter(ses)});
@@ -450,7 +450,7 @@ async function restoreErr(id,title,at){if(!IS_ADM){return}const r=await db.from(
   toast('“'+title+'” dipulihkan',async()=>{await db.from('machine_errors').update({deleted_at:at}).eq('id',id);loadTrash();esearch()})}
 function permDel(id,title){if(!confirm('HAPUS PERMANEN "'+(title||'error ini')+'"?\n\nFoto dan datanya akan hilang selamanya dan tidak bisa dikembalikan.'))return;PEND.add(id);loadTrash();
   toast('“'+title+'” dihapus permanen dalam 10 detik',()=>{PEND.delete(id);loadTrash()},async()=>{const r=await purgeOne(id);PEND.delete(id);if(r.error)msg('Gagal hapus permanen: '+r.error.message);loadTrash()})}
-async function save(){const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');o.status=o.status||'Open';
+async function save(){const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');if(!o.category)return msg('Kategori wajib dipilih.');if(!o.machine_name)return msg('Nama / Nomor Mesin wajib diisi.');o.status=o.status||'Open';
   const lks=LK.filter(l=>l.url.trim());for(const l of lks)if(!vUrl(l.url.trim()))return msg('URL tidak valid: '+l.url);
   const b=$('sv'),isNew=!EID,old=b.textContent;b.disabled=true;b.textContent='Menyimpan…';let id=EID,up=[],step='Memeriksa sesi login',warn='';
   try{
@@ -507,11 +507,12 @@ function resetF(){['q','f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i).valu
 function apply2(){page2=0;load('2')}
 function resetF2(){['q','f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i+'2').value='');apply2()}
 async function load(k){k=k||'';const M=k==='2';const my=M?++SEQM:++SEQ;const cur=()=>M?SEQM:SEQ;const pg=M?page2:page;const raw=$('q'+k).value.trim();
-  const r=await srch(raw,{p_cat:$('f-cat'+k).value,p_machine:$('f-mc'+k).value.trim(),p_line:$('f-ln'+k).value.trim(),p_status:$('f-st'+k).value,p_code:$('f-cd'+k).value.trim(),p_from:null,p_to:null},PER,pg*PER);
+  const ALL=M&&!$('f-cat2').value;const r=await srch(raw,{p_cat:M?$('f-cat2').value:'MES',p_machine:$('f-mc'+k).value.trim(),p_line:$('f-ln'+k).value.trim(),p_status:$('f-st'+k).value,p_code:$('f-cd'+k).value.trim(),p_from:null,p_to:null},ALL?1000:PER,ALL?0:pg*PER);
   if(my!==cur())return;
   if(r.error){$('lst'+k).innerHTML='<div class="empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'<br>Pastikan setup.sql, setup-tanpa-login.sql dan update-search.sql sudah dijalankan.</div>';return}
-  let d=r.data;TOT=d.length?Number(d[0].total):0;
+  let d=r.data;TOT=d.length?Number(d[0].total):0;if(ALL){d=d.filter(e=>e.category!=='MES');TOT=d.length}
   if(!IS_ADM&&d.length){const vm=await visMap(d.map(e=>e.id));if(my!==cur())return;if(vm){const before=d.length;d=d.filter(e=>vm[e.id]&&vm[e.id]!=='admin');TOT=Math.max(0,TOT-(before-d.length))}}
+  if(ALL)d=d.slice(pg*PER,pg*PER+PER);
   if(!d.length){$('lst'+k).innerHTML='<div class="empty">Tidak ditemukan dokumentasi error yang cocok. Silakan periksa kata kunci atau catat error baru melalui menu Catat Error.<div class="bar" style="justify-content:center"><button class="btn" onclick="nav(\'cat\')">Ke Catat Error</button></div></div>';$('pg'+k).innerHTML='';return}
   $('lst'+k).innerHTML='<table><tr><th>Error</th><th>Mesin / Line</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th></th></tr>'+d.map(e=>
    '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')
