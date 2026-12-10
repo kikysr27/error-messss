@@ -175,7 +175,7 @@ function init(){
   db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else $('login').classList.remove('hide')});
   db.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&$('login').classList.contains('hide')===false)enter(ses)});
 }
-let GT=null,ROLE='user',IS_ADM=false,IS_OWN=false,WM='';
+let ME='',EDM={},GT=null,ROLE='user',IS_ADM=false,IS_OWN=false,WM='';
 function gate(st,info){const c=$('gate-c');$('gate').classList.remove('hide');
   const out='<button class="btn g" onclick="logout()">Keluar</button>';
   if(st==='pending'){c.innerHTML='<h2>⏳ Menunggu Persetujuan</h2><p>Akun <b>'+esc(info)+'</b> sudah terdaftar. Master perlu menyetujui dulu dan menentukan peran Anda (Admin Master atau User) sebelum Anda bisa masuk. Halaman ini memeriksa ulang otomatis.</p><div class="bar"><button class="btn" onclick="recheck()">Cek sekarang</button>'+out+'</div>';if(!GT)GT=setInterval(recheck,10000)}
@@ -187,7 +187,7 @@ async function enter(ses){$('login').classList.add('hide');const em=(ses&&ses.us
   if(r.error||!r.data||!r.data.length){gate('err','Gagal memeriksa izin akun: '+(r.error?r.error.message:'data kosong')+'. Pastikan master.sql sudah dijalankan.');return}
   const u=r.data[0];if(u.status!=='approved'){gate(u.status,em);return}
   clearInterval(GT);GT=null;$('gate').classList.add('hide');
-  ROLE=u.role==='master'?'master':(u.role==='admin'?'admin':'user');IS_OWN=ROLE==='master';IS_ADM=ROLE!=='user';WM=IS_ADM?'':em; /* User biasa: PDF diberi watermark email. Ganti ke WM=em agar Admin juga */
+  ME=(em||'').toLowerCase();ROLE=u.role==='master'?'master':(u.role==='admin'?'admin':'user');IS_OWN=ROLE==='master';IS_ADM=ROLE!=='user';WM=IS_ADM?'':em; /* User biasa: PDF diberi watermark email. Ganti ke WM=em agar Admin juga */
   document.body.classList.toggle('ru',!IS_ADM);
   const RL={master:'Master Utama',admin:'Admin Master',user:'User'}[ROLE];$('usr-e').innerHTML=esc(em)+'<span class="rl">'+RL+'</span>';
   if(IS_ADM){$('nv-acc').classList.remove('hide');pend();nav('cat');purgeExpired()}else nav('mes')}
@@ -321,7 +321,32 @@ function formData(){const o={};FIELDS.forEach(s=>s[1].forEach(f=>{let v=$('e-'+f
 let EID=null,OLD=[],DEL=[],ADD=[];
 function resetForm(){FIELDS.forEach(s=>s[1].forEach(f=>{$('e-'+f[0]).value=f[0]==='status'?'Open':''}));PH=[];LK=[];EID=null;OLD=[];DEL=[];ADD=[];rPh();addLk();rOld();$('ebanner').classList.add('hide');$('sv').textContent='💾 Simpan Error'}
 /* Visibilitas: 'all' = semua (admin & user) bisa lihat, 'admin' = hanya admin. Butuh kolom machine_errors.visibility (lihat visibility.sql) */
-async function visMap(ids){if(!ids.length)return{};try{const r=await db.from('machine_errors').select('id,visibility').in('id',ids);if(r.error)return null;const m={};r.data.forEach(x=>m[x.id]=x.visibility||'all');return m}catch(_){return null}}
+async function visMap(ids){if(!ids.length)return{};try{let r=await db.from('machine_errors').select('id,visibility,edit_mode,edit_emails').in('id',ids);
+  if(r.error)r=await db.from('machine_errors').select('id,visibility').in('id',ids);
+  if(r.error)return null;const m={};r.data.forEach(x=>{m[x.id]=x.visibility||'all';EDM[x.id]={mode:x.edit_mode||'all',emails:x.edit_emails||[]}});return m}catch(_){return null}}
+/* Kunci edit: 'all' = semua boleh edit, 'locked' = tidak ada yang bisa edit, 'custom' = hanya email tertentu */
+function canEditRow(d){const mode=(d&&d.edit_mode)||'all';if(mode==='all')return true;if(mode==='locked')return false;return((d&&d.edit_emails)||[]).map(x=>String(x).toLowerCase()).includes(ME)}
+function canEdit(id){const m=EDM[id];return canEditRow(m?{edit_mode:m.mode,edit_emails:m.emails}:null)}
+function edBtn(id){return canEdit(id)?'<button class="btn g" onclick="editErr(\''+id+'\')">✏️ Edit</button>':'<button class="btn g" disabled title="Error ini dikunci, tidak bisa diedit">🔒 Edit</button>'}
+function lockSel(id){const m=EDM[id]||{mode:'all',emails:[]};
+  return '<select class="vis" title="Siapa yang boleh mengedit error ini" style="width:auto;padding:7px 8px;font-size:13px" onchange="setLock(\''+id+'\',this.value,this)"><option value="all"'+(m.mode==='all'?' selected':'')+'>✏️ Edit: Semua</option><option value="locked"'+(m.mode==='locked'?' selected':'')+'>🔒 Dikunci (tidak ada)</option><option value="custom"'+(m.mode==='custom'?' selected':'')+'>👤 Orang tertentu'+(m.mode==='custom'?' ('+m.emails.length+')':'')+'</option></select>'}
+function pickUsers(cur){return new Promise(async res=>{const r=await db.from('app_users').select('email,name,role').eq('status','approved').order('email');
+  if(r.error){msg('Gagal memuat daftar akun: '+r.error.message);return res(null)}
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px';
+  const set=new Set((cur||[]).map(x=>x.toLowerCase()));
+  o.innerHTML='<div class="card" style="max-width:440px;width:100%;margin:0;max-height:80vh;overflow:auto"><h3 style="margin-bottom:8px">Siapa yang boleh mengedit?</h3><p class="mu" style="margin-bottom:10px">Centang akun yang boleh mengedit error ini. Selain mereka tidak bisa mengedit.</p>'
+   +r.data.map(u=>'<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--tx);font-size:13px"><input type="checkbox" style="width:auto" value="'+esc(u.email)+'"'+(set.has(u.email.toLowerCase())?' checked':'')+'> <span>'+esc(u.email)+' <span class="mu">'+esc(u.name||'')+'</span></span></label>').join('')
+   +'<div class="bar" style="justify-content:flex-end"><button class="btn g" id="pu-n">Batal</button><button class="btn" id="pu-y">Simpan</button></div></div>';
+  document.body.appendChild(o);const done=v=>{o.remove();res(v)};
+  o.querySelector('#pu-n').onclick=()=>done(null);o.querySelector('#pu-y').onclick=()=>done(Array.from(o.querySelectorAll('input:checked')).map(i=>i.value));o.onclick=ev=>{if(ev.target===o)done(null)}})}
+async function setLock(id,val,el){if(!IS_ADM)return;const prev=EDM[id]||{mode:'all',emails:[]};let emails=[];
+  if(val==='custom'){const pick=await pickUsers(prev.emails);if(!pick||!pick.length){if(pick&&!pick.length)msg('Pilih minimal satu akun.');esearch();return}emails=pick}
+  if(el)el.disabled=true;
+  const r=await db.from('machine_errors').update({edit_mode:val,edit_emails:emails}).eq('id',id).select('id');
+  if(el)el.disabled=false;
+  if(r.error||!r.data||!r.data.length){esearch();return msg('Gagal mengubah kunci edit: '+((r.error&&r.error.message)||'ditolak izin (RLS)')+' (sudah menjalankan lock.sql?)')}
+  EDM[id]={mode:val,emails:emails};esearch();
+  toast(val==='all'?'Error bisa diedit oleh semua':val==='locked'?'Error dikunci: tidak ada yang bisa mengedit':'Error hanya bisa diedit oleh '+emails.length+' akun terpilih',async()=>{const u=await db.from('machine_errors').update({edit_mode:prev.mode,edit_emails:prev.emails}).eq('id',id);if(u.error)msg('Gagal mengurungkan: '+u.error.message);else{EDM[id]=prev;esearch()}})}
 async function esearch(k){if(k===undefined)k='';if(!$('elist'+k))return;
   const M=k==='2';const my=M?++SEQE:++SEQ2;const cur=()=>M?SEQE:SEQ2;
   const r=await srch($('eq'+k).value,{},8,0);if(my!==cur())return;
@@ -331,7 +356,7 @@ async function esearch(k){if(k===undefined)k='';if(!$('elist'+k))return;
   $('elist'+k).innerHTML=rows.length?'<table>'+rows.map(e=>{const v=vm?vm[e.id]:null;
    const sel=(IS_ADM&&v)?'<select class="vis" title="Siapa yang boleh melihat error ini" style="width:auto;padding:7px 8px;font-size:13px" onchange="setVis(\''+e.id+'\',this.value,this)"><option value="all"'+(v==='all'?' selected':'')+'>👥 Semua</option><option value="admin"'+(v==='admin'?' selected':'')+'>🔒 Admin saja</option></select>':'';
    const del=IS_ADM?' <button class="btn r" title="Hapus" data-t="'+esc(e.title)+'" onclick="softDel(\''+e.id+'\',this.dataset.t)">🗑️</button>':'';
-   return '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+e.status+'</div></td><td style="text-align:right;white-space:nowrap"><button class="btn g" onclick="editErr(\''+e.id+'\')">✏️ Edit</button> <button class="btn g" data-t="'+esc(e.title)+'" onclick="copyErr(\''+e.id+'\',this.dataset.t)">📋 Copy</button> '+sel+del+'</td></tr>'}).join('')+'</table>':'<div class="mu">Tidak ada data yang cocok.</div>'}
+   return '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+e.status+'</div></td><td style="text-align:right;white-space:nowrap">'+edBtn(e.id)+' <button class="btn g" data-t="'+esc(e.title)+'" onclick="copyErr(\''+e.id+'\',this.dataset.t)">📋 Copy</button> '+sel+(IS_ADM?lockSel(e.id):'')+del+'</td></tr>'}).join('')+'</table>':'<div class="mu">Tidak ada data yang cocok.</div>'}
 /* Dialog Ya / Tidak */
 function yn(title,text){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px';
   o.innerHTML='<div class="card" style="max-width:420px;width:100%;margin:0"><h3 style="margin-bottom:8px">'+esc(title)+'</h3><p class="mu" style="margin-bottom:14px">'+esc(text||'')+'</p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn g" id="yn-n">Tidak</button><button class="btn" id="yn-y">Ya</button></div></div>';
@@ -400,7 +425,7 @@ function rmLk(i){const it=LK.splice(i,1)[0];rLk();toast('Link dihapus dari dafta
 async function editErr(id){try{
   const e=await db.from('machine_errors').select('*').eq('id',id).single();if(e.error)throw e.error;
   const a=await db.from('error_attachments').select('*').eq('error_id',id).order('created_at');if(a.error)throw a.error;
-  resetForm();EID=id;const d=e.data;
+  if(!canEditRow(e.data))throw new Error('Error ini dikunci / tidak diizinkan untuk Anda edit.');resetForm();EID=id;const d=e.data;
   FIELDS.forEach(s=>s[1].forEach(f=>{let v=d[f[0]];if(f[0]==='occurred_at'&&v){const x=new Date(v);v=new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)}$('e-'+f[0]).value=v||(f[0]==='status'?'Open':'')}));
   await Promise.all(a.data.map(async x=>{if(x.attachment_type==='image'){try{const u=await db.storage.from(BUCKET).createSignedUrl(x.file_path,3600);x.src=u.data?u.data.signedUrl:''}catch(_){x.src=''}}}));
   a.data.forEach(x=>OLD.push(x));
@@ -457,7 +482,7 @@ async function save(){const o=formData();if(!o.title)return msg('Judul Error waj
     const s=await db.auth.getSession();
     if(!s.data||!s.data.session){const rf=await db.auth.refreshSession();if(rf.error||!rf.data||!rf.data.session)throw new Error('Sesi login habis')}
     if(isNew){step='Menyimpan data error';const r=await db.from('machine_errors').insert(o).select('id').single();if(r.error)throw r.error;id=r.data.id}
-    else{step='Memperbarui data error';const r=await db.from('machine_errors').update(o).eq('id',id).select('id');if(r.error)throw r.error;
+    else{step='Memperbarui data error';const ck=await db.from('machine_errors').select('edit_mode,edit_emails').eq('id',id).single();if(!ck.error&&!canEditRow(ck.data))throw new Error('Error ini dikunci / tidak diizinkan untuk Anda edit.');const r=await db.from('machine_errors').update(o).eq('id',id).select('id');if(r.error)throw r.error;
       if(!r.data||!r.data.length)throw new Error('Perubahan tidak tersimpan: ditolak izin (RLS) atau data sudah dihapus')}
     const rows=[];
     const jobs=[];PH.forEach(g=>{const k=Math.random().toString(36).slice(2,10);g.files.forEach(p=>jobs.push({file:p.file,k:k,cap:g.caption||null}))});
