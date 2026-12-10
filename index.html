@@ -540,18 +540,17 @@ function placeGs(){const t=innerWidth<=800?$('mtop'):$('gtop'),w=$('gsw');if(w.p
 addEventListener('resize',placeGs);placeGs();
 document.addEventListener('click',e=>{if(!e.target.closest('#gsw'))$('gsr').classList.add('hide')});
 function gsKey(ev){if(ev.key==='Enter'){ev.preventDefault();gsAll()}else if(ev.key==='Escape'){$('gsr').classList.add('hide');ev.target.blur()}}
-async function gsearch(){const raw=$('gs').value.trim(),box=$('gsr');if(raw.length<2){box.classList.add('hide');return}
+let GSL=8;async function gsearch(){const raw=$('gs').value.trim(),box=$('gsr');if(raw.length<2){box.classList.add('hide');return}
   const my=++GSEQ;box.classList.remove('hide');box.innerHTML='<div class="mu" style="padding:12px">Mencari…</div>';
-  const r=await srch(raw,{},8,0);if(my!==GSEQ)return;
+  const lim=GSL;GSL=8;const r=await srch(raw,{},lim,0);if(my!==GSEQ)return;
   if(r.error){box.innerHTML='<div class="mu" style="padding:12px;color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
   let d=r.data;const tot=d.length?Number(d[0].total):0;
   if(!IS_ADM&&d.length){const vm=await visMap(d.map(e=>e.id));if(my!==GSEQ)return;if(vm)d=d.filter(e=>vm[e.id]&&vm[e.id]!=='admin')}
   if(!d.length){box.innerHTML='<div class="mu" style="padding:12px">Tidak ada error yang cocok dengan “'+esc(raw)+'”.</div>';return}
   box.innerHTML=d.map(e=>'<div class="gi" onclick="gsOpen(\''+e.id+'\')"><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+esc(e.status||'')+'</div></div>').join('')
-   +'<div class="gf" onclick="gsAll()">Lihat semua hasil'+(tot>d.length?' ('+tot+')':'')+' di Error MES →</div>'}
+   +(tot>d.length&&lim<100?'<div class="gf" onclick="event.stopPropagation();gsAll()">Tampilkan semua hasil ('+tot+') →</div>':'')}
 function gsOpen(id){$('gsr').classList.add('hide');detail(id)}
-function gsAll(){const raw=$('gs').value.trim();if(!raw)return;$('gsr').classList.add('hide');
-  ['f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i).value='');$('q').value=raw;page=0;nav('mes');scrollTo(0,0)}
+function gsAll(){if(!$('gs').value.trim())return;GSL=100;gsearch()}
 
 /* ===== PDF ===== */
 /* Foto diperkecil (maks 1400px, JPEG 80%) sebelum masuk PDF -> PDF kecil & cepat dibuat */
