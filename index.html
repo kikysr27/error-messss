@@ -108,7 +108,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 <div class="bar" style="margin:0 0 10px"><span class="fsw"></span></div><div class="card" id="lst"></div><div class="bar" id="pg" style="justify-content:center"></div></section>
 
 <section id="v-msn" class="hide"><div class="crumb">Beranda / Error Mesin</div><h2>Error Mesin</h2>
-<div class="card"><h3>🔎 Cari &amp; Edit Error yang Sudah Ada</h3><input id="eq2" placeholder="Ketik untuk mencari (judul, mesin, deskripsi, penyebab, solusi…)" oninput="deb(()=>esearch('2'))"><div id="elist2" style="margin-top:8px"></div></div>
+
 <div class="card"><label>🔍 Smart Search (gejala, kode, mesin, penyebab, solusi…)</label><input id="q2" placeholder="cth: servo tidak bergerak / AL-52" oninput="deb(apply2)">
 <details id="flt2" open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--nav);padding:6px 0">⚙️ Filter (kategori, mesin, line, kode, status)</summary><div class="g2 fg" style="margin-top:8px">
 <div><label>Kategori</label><select id="f-cat2" onchange="apply2()"></select></div><div><label>Nama mesin</label><input id="f-mc2" oninput="deb(apply2)"></div><div><label>Lokasi / Line</label><input id="f-ln2" oninput="deb(apply2)"></div>
@@ -220,7 +220,7 @@ async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;
 function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
 let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn'){load('2');esearch('2')}if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2')if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
 
 
 /* ===== EDITOR FOTO ===== */
@@ -322,7 +322,7 @@ let EID=null,OLD=[],DEL=[],ADD=[];
 function resetForm(){FIELDS.forEach(s=>s[1].forEach(f=>{$('e-'+f[0]).value=f[0]==='status'?'Open':''}));PH=[];LK=[];EID=null;OLD=[];DEL=[];ADD=[];rPh();addLk();rOld();$('ebanner').classList.add('hide');$('sv').textContent='💾 Simpan Error'}
 /* Visibilitas: 'all' = semua (admin & user) bisa lihat, 'admin' = hanya admin. Butuh kolom machine_errors.visibility (lihat visibility.sql) */
 async function visMap(ids){if(!ids.length)return{};try{const r=await db.from('machine_errors').select('id,visibility').in('id',ids);if(r.error)return null;const m={};r.data.forEach(x=>m[x.id]=x.visibility||'all');return m}catch(_){return null}}
-async function esearch(k){if(k===undefined){esearch('');esearch('2');return}
+async function esearch(k){if(k===undefined)k='';if(!$('elist'+k))return;
   const M=k==='2';const my=M?++SEQE:++SEQ2;const cur=()=>M?SEQE:SEQ2;
   const r=await srch($('eq'+k).value,{},8,0);if(my!==cur())return;
   if(r.error){$('elist'+k).innerHTML='<div class="mu" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
