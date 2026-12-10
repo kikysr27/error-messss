@@ -45,9 +45,10 @@ td{padding:9px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
 .ni{margin-right:8px}.lo{margin-top:14px;border-top:1px solid rgba(255,255,255,.2);border-radius:0 0 8px 8px;padding-top:14px}#mtop{display:none}
 @media(max-width:800px){
 body{flex-direction:column;font-size:15px}
-#mtop{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--nav);color:#fff;padding:11px 14px;position:sticky;top:0;z-index:30;font-weight:700}#mtop small{font-weight:400;opacity:.75;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;background:var(--nav);color:#fff;padding:11px 14px;position:sticky;top:0;z-index:30;font-weight:700}#mtop small{font-weight:400;opacity:.75;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 aside{display:flex!important;position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));flex-direction:row;justify-content:space-around;z-index:40;box-shadow:0 -4px 14px rgba(0,0,0,.25)}
 aside h1,#usr{display:none}
+#mtop #gsw{flex:1 1 100%;width:100%}#gsr{left:0;right:0;width:auto}
 .nv{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;margin:0;border-radius:8px;text-align:center}.nv .ni{margin:0;font-size:20px;line-height:1.2}.nv .nl{font-size:10.5px;line-height:1.15}.nv .d{display:none}
 .lo{margin-top:0;border-top:0;border-radius:8px;padding-top:6px}
 main{padding:14px 12px 96px}h2{font-size:18px}.card{padding:14px}
@@ -70,7 +71,12 @@ td:last-child{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;white-space:nor
 #iwrap canvas{display:block;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);touch-action:none}
 #iov{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
 #ihint{color:#cbd5e1;text-align:center;font-size:12px;padding:6px 10px 10px}
-body.ru .nv[data-v="cat"],body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}body.ru button[onclick^="softDel"],body.ru button[onclick*="nav('cat')"]{display:none!important}.rl{display:block;font-size:11px;opacity:.75;margin-top:2px}
+body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}body.ru button[onclick^="softDel"]{display:none!important}
+#gtop{position:sticky;top:0;z-index:35;display:flex;justify-content:flex-end;margin:-22px -28px 10px;padding:10px 28px;background:var(--bg)}
+#gsw{position:relative;width:340px;max-width:100%}#gsw input{border-radius:99px;padding:9px 14px;background:#fff}
+#gsr{position:absolute;right:0;top:calc(100% + 4px);width:min(560px,92vw);max-height:70vh;overflow:auto;background:#fff;color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);z-index:60}
+.gi{padding:9px 12px;border-bottom:1px solid var(--bd);cursor:pointer}.gi:hover{background:#eef3fb}.gi:last-child{border-bottom:0}.gf{padding:9px 12px;text-align:center;font-weight:700;color:var(--ac);cursor:pointer}.gf:hover{background:#eef3fb}.rl{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.ru-only{display:none}body:not(.ru) .nv[data-v="catu"],body.ru .nv[data-v="cat"]{display:none!important}body.ru .ru-only{display:block}
 </style>
 </head>
 <body>
@@ -78,12 +84,13 @@ body.ru .nv[data-v="cat"],body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{
 <button class="gbtn" onclick="googleLogin()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button></div></div>
 <div id="gate" class="hide"><div class="card" id="gate-c"></div></div>
 <aside><h1>⚙️ Error MES<small>Smart Machine Error Database</small></h1>
-<div class="nv on" data-v="cat" onclick="nav('cat')"><span class="ni">📝</span><span class="nl">Catat Error</span></div><div class="nv" data-v="mes" onclick="nav('mes')"><span class="ni">🗂️</span><span class="nl">Error MES</span></div><div class="nv" data-v="trash" onclick="nav('trash')"><span class="ni">🗑️</span><span class="nl"><span class="d">Tempat </span>Sampah</span></div><div class="nv hide" id="nv-acc" data-v="acc" onclick="nav('acc')"><span class="ni">👤</span><span class="nl">Akun <span id="pbadge" class="badge hide"></span></span></div><div class="nv lo" onclick="logout()"><span class="ni">🚪</span><span class="nl">Keluar<span class="d"> (Logout)</span></span></div>
+<div class="nv on" data-v="cat" onclick="nav('cat')"><span class="ni">📝</span><span class="nl">Catat Error</span></div><div class="nv" data-v="catu" onclick="nav('catu')"><span class="ni">✍️</span><span class="nl">Catat Error User</span></div><div class="nv" data-v="mes" onclick="nav('mes')"><span class="ni">🗂️</span><span class="nl">Error MES</span></div><div class="nv" data-v="msn" onclick="nav('msn')"><span class="ni">🛠️</span><span class="nl">Error Mesin</span></div><div class="nv" data-v="trash" onclick="nav('trash')"><span class="ni">🗑️</span><span class="nl"><span class="d">Tempat </span>Sampah</span></div><div class="nv hide" id="nv-acc" data-v="acc" onclick="nav('acc')"><span class="ni">👤</span><span class="nl">Akun <span id="pbadge" class="badge hide"></span></span></div><div class="nv lo" onclick="logout()"><span class="ni">🚪</span><span class="nl">Keluar<span class="d"> (Logout)</span></span></div>
 <div id="usr"><span id="usr-e"></span></div></aside>
 <header id="mtop"><span>⚙️ Error MES</span><small id="usr-m"></small></header>
 <main>
-<section id="v-cat"><div class="crumb">Beranda / Catat Error</div><h2>Catat Error</h2>
-<div class="card"><h3>🔎 Cari &amp; Edit Error yang Sudah Ada</h3><input id="eq" placeholder="Ketik untuk mencari (judul, mesin, deskripsi, penyebab, solusi…)" oninput="deb(esearch)"><div id="elist" style="margin-top:8px"></div></div>
+<div id="gtop"><div id="gsw"><input id="gs" type="search" placeholder="🔍 Cari semua error…" autocomplete="off" oninput="deb(gsearch)" onkeydown="gsKey(event)" onfocus="gsearch()"><div id="gsr" class="hide"></div></div></div>
+<section id="v-cat"><div class="crumb" id="cat-cr">Beranda / Catat Error</div><h2 id="cat-h">Catat Error</h2>
+<div class="card" id="ecard"><h3>🔎 Cari &amp; Edit Error yang Sudah Ada</h3><p class="mu ru-only" style="margin:-4px 0 8px">Anda bisa ✏️ Edit dan 📋 Copy. Pengaturan (visibilitas &amp; hapus) hanya untuk Admin.</p><input id="eq" placeholder="Ketik untuk mencari (judul, mesin, deskripsi, penyebab, solusi…)" oninput="deb(()=>esearch(''))"><div id="elist" style="margin-top:8px"></div></div>
 <div class="card hide" id="ebanner" style="border-color:var(--ac)"></div>
 <div id="form"></div>
 <div class="card hide" id="oldatt"></div>
@@ -99,6 +106,16 @@ body.ru .nv[data-v="cat"],body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{
 </div>
 <div class="bar"><button class="btn" onclick="apply()">Terapkan Filter</button><button class="btn g" onclick="resetF()">Reset Filter</button></div></details></div>
 <div class="bar" style="margin:0 0 10px"><span class="fsw"></span></div><div class="card" id="lst"></div><div class="bar" id="pg" style="justify-content:center"></div></section>
+
+<section id="v-msn" class="hide"><div class="crumb">Beranda / Error Mesin</div><h2>Error Mesin</h2>
+<div class="card"><h3>🔎 Cari &amp; Edit Error yang Sudah Ada</h3><input id="eq2" placeholder="Ketik untuk mencari (judul, mesin, deskripsi, penyebab, solusi…)" oninput="deb(()=>esearch('2'))"><div id="elist2" style="margin-top:8px"></div></div>
+<div class="card"><label>🔍 Smart Search (gejala, kode, mesin, penyebab, solusi…)</label><input id="q2" placeholder="cth: servo tidak bergerak / AL-52" oninput="deb(apply2)">
+<details id="flt2" open style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:var(--nav);padding:6px 0">⚙️ Filter (kategori, mesin, line, kode, status)</summary><div class="g2 fg" style="margin-top:8px">
+<div><label>Kategori</label><select id="f-cat2" onchange="apply2()"></select></div><div><label>Nama mesin</label><input id="f-mc2" oninput="deb(apply2)"></div><div><label>Lokasi / Line</label><input id="f-ln2" oninput="deb(apply2)"></div>
+<div><label>Kode error</label><input id="f-cd2" oninput="deb(apply2)"></div><div><label>Status</label><select id="f-st2" onchange="apply2()"><option value="">Semua</option><option>Open</option><option>In Progress</option><option>Resolved</option></select></div>
+</div>
+<div class="bar"><button class="btn" onclick="apply2()">Terapkan Filter</button><button class="btn g" onclick="resetF2()">Reset Filter</button></div></details></div>
+<div class="bar" style="margin:0 0 10px"><span class="fsw"></span></div><div class="card" id="lst2"></div><div class="bar" id="pg2" style="justify-content:center"></div></section>
 
 <section id="v-trash" class="hide"></section>
 <section id="v-acc" class="hide"></section>
@@ -153,8 +170,8 @@ function init(){
     else if(t==='d')h='<input type="datetime-local" id="e-'+k+'">';
     else if(t==='t')h='<textarea id="e-'+k+'"></textarea>';else h='<input id="e-'+k+'">';
     return '<div style="'+(t==='t'?'grid-column:1/-1':'')+'"><label>'+l+'</label>'+h+'</div>'}).join('')+'</div></div>').join('');
-  $('f-cat').innerHTML='<option value="">Semua</option>'+CATS.map(c=>'<option>'+c+'</option>').join('');
-  addLk();if(innerWidth<=800)$('flt').open=false;
+  ['f-cat','f-cat2'].forEach(i=>$(i).innerHTML='<option value="">Semua</option>'+CATS.map(c=>'<option>'+c+'</option>').join(''));
+  addLk();if(innerWidth<=800){$('flt').open=false;$('flt2').open=false}
   db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else $('login').classList.remove('hide')});
   db.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&$('login').classList.contains('hide')===false)enter(ses)});
 }
@@ -176,7 +193,7 @@ async function enter(ses){$('login').classList.add('hide');const em=(ses&&ses.us
   if(IS_ADM){$('nv-acc').classList.remove('hide');pend();nav('cat');purgeExpired()}else nav('mes')}
 async function pend(){const r=await db.from('app_users').select('email',{count:'exact',head:true}).eq('status','pending');const b=$('pbadge');b.textContent=r.count||'';b.classList.toggle('hide',!r.count)}
 async function loadAcc(){const v=$('v-acc');
-  const head='<div class="crumb">Beranda / Akun</div><h2>Akun & Perizinan</h2><p class="mu" style="margin-bottom:12px">Akun Google yang login harus disetujui dulu. <b>Centang Admin Master</b> = semua menu bisa dilihat. <b>Tidak dicentang (User)</b> = hanya menu Error MES dan Keluar.'+(IS_OWN?'':' Hanya Master Utama yang bisa mengubah centang Admin Master.')+'</p>';
+  const head='<div class="crumb">Beranda / Akun</div><h2>Akun & Perizinan</h2><p class="mu" style="margin-bottom:12px">Akun Google yang login harus disetujui dulu. <b>Centang Admin Master</b> = semua menu bisa dilihat. <b>Tidak dicentang (User)</b> = menu Catat Error (tambah, edit &amp; copy), Error MES, Error Mesin dan Keluar.'+(IS_OWN?'':' Hanya Master Utama yang bisa mengubah centang Admin Master.')+'</p>';
   const r=await db.from('app_users').select('*').order('requested_at',{ascending:false});
   if(r.error){v.innerHTML=head+'<div class="card empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
   const B=(c,l,e,a)=>'<button class="btn '+c+'" data-e="'+esc(e)+'" onclick="'+a+'">'+l+'</button> ';
@@ -199,11 +216,11 @@ async function accDel(email){if(!IS_ADM){return}const g=await db.from('app_users
   toast(email+' dihapus dari daftar',async()=>{if(g.data)await db.rpc('readd_user',{p:g.data});loadAcc();pend()})}
 async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;cb.disabled=true;const r=await db.rpc('set_admin',{p_email:e,p_on:on});
   if(r.error){cb.checked=!on;cb.disabled=false;return msg('Gagal: '+r.error.message)}
-  loadAcc();toast(e+(on?' dijadikan Admin Master':' diubah menjadi User (hanya Error MES & Keluar)'),async()=>{await db.rpc('set_admin',{p_email:e,p_on:!on});loadAcc()})}
+  loadAcc();toast(e+(on?' dijadikan Admin Master':' diubah menjadi User (Catat Error, Error MES, Error Mesin & Keluar)'),async()=>{await db.rpc('set_admin',{p_email:e,p_on:!on});loadAcc()})}
 function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
-function nav(v){if(!IS_ADM&&['cat','trash','acc'].includes(v))v='mes';['cat','mes','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?'mes':v)));if(v==='mes')load();if(v==='cat')esearch();if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
+function nav(v){if(v==='catu')v='cat';if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&!IS_ADM?'catu':v))));if(v==='mes')load();if(v==='msn'){load('2');esearch('2')}if(v==='cat'){const t=IS_ADM?'Catat Error':'Catat Error User';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
 
 
 /* ===== EDITOR FOTO ===== */
@@ -305,18 +322,22 @@ let EID=null,OLD=[],DEL=[],ADD=[];
 function resetForm(){FIELDS.forEach(s=>s[1].forEach(f=>{$('e-'+f[0]).value=f[0]==='status'?'Open':''}));PH=[];LK=[];EID=null;OLD=[];DEL=[];ADD=[];rPh();addLk();rOld();$('ebanner').classList.add('hide');$('sv').textContent='💾 Simpan Error'}
 /* Visibilitas: 'all' = semua (admin & user) bisa lihat, 'admin' = hanya admin. Butuh kolom machine_errors.visibility (lihat visibility.sql) */
 async function visMap(ids){if(!ids.length)return{};try{const r=await db.from('machine_errors').select('id,visibility').in('id',ids);if(r.error)return null;const m={};r.data.forEach(x=>m[x.id]=x.visibility||'all');return m}catch(_){return null}}
-async function esearch(){const my=++SEQ2;const r=await srch($('eq').value,{},8,0);if(my!==SEQ2)return;
-  if(r.error){$('elist').innerHTML='<div class="mu" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
-  const vm=await visMap(r.data.map(e=>e.id));if(my!==SEQ2)return;
-  $('elist').innerHTML=r.data.length?'<table>'+r.data.map(e=>{const v=vm?vm[e.id]:null;
-   const sel=v?'<select class="vis" title="Siapa yang boleh melihat error ini" style="width:auto;padding:7px 8px;font-size:13px" onchange="setVis(\''+e.id+'\',this.value,this)"><option value="all"'+(v==='all'?' selected':'')+'>👥 Semua</option><option value="admin"'+(v==='admin'?' selected':'')+'>🔒 Admin saja</option></select>':'';
-   return '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+e.status+'</div></td><td style="text-align:right;white-space:nowrap"><button class="btn g" onclick="editErr(\''+e.id+'\')">✏️ Edit</button> <button class="btn g" data-t="'+esc(e.title)+'" onclick="copyErr(\''+e.id+'\',this.dataset.t)">📋 Copy</button> '+sel+' <button class="btn r" title="Hapus" data-t="'+esc(e.title)+'" onclick="softDel(\''+e.id+'\',this.dataset.t)">🗑️</button></td></tr>'}).join('')+'</table>':'<div class="mu">Tidak ada data yang cocok.</div>'}
+async function esearch(k){if(k===undefined){esearch('');esearch('2');return}
+  const M=k==='2';const my=M?++SEQE:++SEQ2;const cur=()=>M?SEQE:SEQ2;
+  const r=await srch($('eq'+k).value,{},8,0);if(my!==cur())return;
+  if(r.error){$('elist'+k).innerHTML='<div class="mu" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
+  const vm=await visMap(r.data.map(e=>e.id));if(my!==cur())return;
+  const rows=(IS_ADM||!vm)?r.data:r.data.filter(e=>vm[e.id]&&vm[e.id]!=='admin');
+  $('elist'+k).innerHTML=rows.length?'<table>'+rows.map(e=>{const v=vm?vm[e.id]:null;
+   const sel=(IS_ADM&&v)?'<select class="vis" title="Siapa yang boleh melihat error ini" style="width:auto;padding:7px 8px;font-size:13px" onchange="setVis(\''+e.id+'\',this.value,this)"><option value="all"'+(v==='all'?' selected':'')+'>👥 Semua</option><option value="admin"'+(v==='admin'?' selected':'')+'>🔒 Admin saja</option></select>':'';
+   const del=IS_ADM?' <button class="btn r" title="Hapus" data-t="'+esc(e.title)+'" onclick="softDel(\''+e.id+'\',this.dataset.t)">🗑️</button>':'';
+   return '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+e.status+'</div></td><td style="text-align:right;white-space:nowrap"><button class="btn g" onclick="editErr(\''+e.id+'\')">✏️ Edit</button> <button class="btn g" data-t="'+esc(e.title)+'" onclick="copyErr(\''+e.id+'\',this.dataset.t)">📋 Copy</button> '+sel+del+'</td></tr>'}).join('')+'</table>':'<div class="mu">Tidak ada data yang cocok.</div>'}
 /* Dialog Ya / Tidak */
 function yn(title,text){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px';
   o.innerHTML='<div class="card" style="max-width:420px;width:100%;margin:0"><h3 style="margin-bottom:8px">'+esc(title)+'</h3><p class="mu" style="margin-bottom:14px">'+esc(text||'')+'</p><div class="bar" style="margin:0;justify-content:flex-end"><button class="btn g" id="yn-n">Tidak</button><button class="btn" id="yn-y">Ya</button></div></div>';
   const done=v=>{o.remove();res(v)};document.body.appendChild(o);o.querySelector('#yn-n').onclick=()=>done(false);o.querySelector('#yn-y').onclick=()=>done(true);o.onclick=ev=>{if(ev.target===o)done(false)};o.querySelector('#yn-y').focus()})}
 /* Copy = gandakan error (data + foto + link) jadi entri baru */
-async function copyErr(id,title){if(!IS_ADM)return;
+async function copyErr(id,title){
   if(!await yn('Gandakan error ini?','"'+(title||'Error')+'" akan disalin (beserta foto & link) menjadi entri baru dengan akhiran "(Salinan)".'))return;
   let nid=null,up=[];
   try{
@@ -347,7 +368,7 @@ async function setVis(id,val,el){if(!IS_ADM)return;const prev=val==='admin'?'all
   if(el)el.disabled=false;
   if(r.error||!r.data||!r.data.length){if(el)el.value=prev;return msg('Gagal mengubah visibilitas: '+((r.error&&r.error.message)||'ditolak izin (RLS)')+' (sudah menjalankan visibility.sql?)')}
   toast(val==='admin'?'Error sekarang hanya terlihat oleh Admin':'Error sekarang terlihat oleh semua (Admin & User)',async()=>{const u=await db.from('machine_errors').update({visibility:prev}).eq('id',id);if(u.error)msg('Gagal mengurungkan: '+u.error.message);else esearch()});
-  if(!$('v-mes').classList.contains('hide'))load()}
+  if(!$('v-mes').classList.contains('hide'))load();if(!$('v-msn').classList.contains('hide'))load('2')}
 /* Lampiran tersimpan: keterangan foto, foto (ganti), dan link (url/judul/keterangan) bisa diedit; berlaku saat Simpan Perubahan */
 function oldSet(id,k,v){const x=OLD.find(o=>o.id===id);if(x){x[k]=v;x._dirty=true}}
 async function repOld(id,inp){const f0=inp.files[0];inp.value='';if(!f0)return;const x=OLD.find(o=>o.id===id);if(!x)return;
@@ -376,15 +397,15 @@ function rmOld(id){const i=OLD.findIndex(x=>x.id===id);if(i<0)return;const it=OL
   toast('Lampiran dihapus (berlaku saat Simpan Perubahan)',()=>{DEL=DEL.filter(x=>x!==it);OLD.splice(i,0,it);rOld();rPh()})}
 function rmPh(i){const it=PH.splice(i,1)[0];rPh();toast('Step dihapus dari daftar',()=>{PH.splice(i,0,it);rPh()})}
 function rmLk(i){const it=LK.splice(i,1)[0];rLk();toast('Link dihapus dari daftar',()=>{LK.splice(i,0,it);rLk()})}
-async function editErr(id){if(!IS_ADM){return}try{
+async function editErr(id){try{
   const e=await db.from('machine_errors').select('*').eq('id',id).single();if(e.error)throw e.error;
   const a=await db.from('error_attachments').select('*').eq('error_id',id).order('created_at');if(a.error)throw a.error;
   resetForm();EID=id;const d=e.data;
   FIELDS.forEach(s=>s[1].forEach(f=>{let v=d[f[0]];if(f[0]==='occurred_at'&&v){const x=new Date(v);v=new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)}$('e-'+f[0]).value=v||(f[0]==='status'?'Open':'')}));
   await Promise.all(a.data.map(async x=>{if(x.attachment_type==='image'){try{const u=await db.storage.from(BUCKET).createSignedUrl(x.file_path,3600);x.src=u.data?u.data.signedUrl:''}catch(_){x.src=''}}}));
   a.data.forEach(x=>OLD.push(x));
-  rOld();rPh();$('ebanner').innerHTML='✏️ <b>Mode Edit:</b> '+esc(d.title)+'<div class="bar"><button class="btn g" onclick="resetForm()">Batal Edit</button><button class="btn r" onclick="delErr()">🗑️ Hapus Error Ini</button></div>';
-  $('ebanner').classList.remove('hide');$('sv').textContent='💾 Simpan Perubahan';$('ebanner').scrollIntoView({behavior:'smooth'})
+  rOld();rPh();$('ebanner').innerHTML='✏️ <b>Mode Edit:</b> '+esc(d.title)+'<div class="bar"><button class="btn g" onclick="resetForm()">Batal Edit</button>'+(IS_ADM?'<button class="btn r" onclick="delErr()">🗑️ Hapus Error Ini</button>':'')+'</div>';
+  $('ebanner').classList.remove('hide');$('sv').textContent='💾 Simpan Perubahan';nav('cat');$('ebanner').scrollIntoView({behavior:'smooth'})
 }catch(x){const h=why(x);msg('Gagal membuka data untuk diedit: '+(x.message||x)+(h?'\nSolusi: '+h:''))}}
 function toast(txt,onUndo,onEnd){const d=document.createElement('div');d.className='tt';d.innerHTML='<span>'+esc(txt)+'</span><button class="u">Urungkan</button><button class="cl" title="Tutup">✕</button><i></i>';$('toasts').appendChild(d);
   let done=false;
@@ -396,7 +417,7 @@ function toast(txt,onUndo,onEnd){const d=document.createElement('div');d.classNa
 function caUpd(){const c=$('toasts'),n=c.querySelectorAll('.tt').length;let b=$('ca');
   if(n>=2){if(!b){b=document.createElement('button');b.id='ca';b.className='btn g';b.textContent='✕ Tutup semua';b.onclick=()=>c.querySelectorAll('.tt').forEach(x=>x._fin&&x._fin())}c.appendChild(b)}
   else if(b)b.remove()}
-function refresh(){esearch();if(!$('v-mes').classList.contains('hide'))load();if(!$('v-trash').classList.contains('hide'))loadTrash();if(!$('v-det').classList.contains('hide'))nav('mes')}
+function refresh(){esearch();if(!$('v-mes').classList.contains('hide'))load();if(!$('v-msn').classList.contains('hide'))load('2');if(!$('v-trash').classList.contains('hide'))loadTrash();if(!$('v-det').classList.contains('hide'))nav(FROM)}
 function delErr(){if(!IS_ADM){return}if(EID)softDel(EID,$('e-title').value)}
 async function softDel(id,title){if(!IS_ADM){return}if(!confirm('Yakin ingin menghapus error "'+(title||'ini')+'"?\n\nData akan dipindahkan ke Tempat Sampah (bisa dipulihkan dalam 30 hari).'))return;const r=await db.from('machine_errors').update({deleted_at:new Date().toISOString()}).eq('id',id);
   if(r.error)return msg('Gagal menghapus: '+r.error.message+' (sudah menjalankan trash.sql?)');
@@ -429,7 +450,7 @@ async function restoreErr(id,title,at){if(!IS_ADM){return}const r=await db.from(
   toast('“'+title+'” dipulihkan',async()=>{await db.from('machine_errors').update({deleted_at:at}).eq('id',id);loadTrash();esearch()})}
 function permDel(id,title){if(!confirm('HAPUS PERMANEN "'+(title||'error ini')+'"?\n\nFoto dan datanya akan hilang selamanya dan tidak bisa dikembalikan.'))return;PEND.add(id);loadTrash();
   toast('“'+title+'” dihapus permanen dalam 10 detik',()=>{PEND.delete(id);loadTrash()},async()=>{const r=await purgeOne(id);PEND.delete(id);if(r.error)msg('Gagal hapus permanen: '+r.error.message);loadTrash()})}
-async function save(){if(!IS_ADM){return}const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');o.status=o.status||'Open';
+async function save(){const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');o.status=o.status||'Open';
   const lks=LK.filter(l=>l.url.trim());for(const l of lks)if(!vUrl(l.url.trim()))return msg('URL tidak valid: '+l.url);
   const b=$('sv'),isNew=!EID,old=b.textContent;b.disabled=true;b.textContent='Menyimpan…';let id=EID,up=[],step='Memeriksa sesi login',warn='';
   try{
@@ -476,39 +497,60 @@ async function prevForm(){const o=formData();if(!o.title)return msg('Isi minimal
   try{const d=await mkPdf(o,imgs,LK.filter(l=>vUrl(l.url.trim())),'(draft)');const u=d.output('bloburl');if(w)w.location.href=u;else window.open(u)}catch(x){if(w)w.close();msg('Preview gagal: '+(x.message||x))}}
 
 /* ===== ERROR MES ===== */
-let T=null,SEQ=0,SEQ2=0;function deb(f){clearTimeout(T);T=setTimeout(f,300)}
+let T=null,SEQ=0,SEQ2=0,SEQE=0,SEQM=0,page2=0,FROM='mes';function deb(f){clearTimeout(T);T=setTimeout(f,300)}
 function tok(raw){const w=[...new Set((raw.toLowerCase().match(/[a-z0-9][a-z0-9.\-]*/g)||[]).filter(x=>x.length>1||/\d/.test(x)))];
   const s=new Set();w.forEach(x=>SYN.forEach(g=>{if(g.includes(x))g.forEach(y=>{if(!w.includes(y))s.add(y)})}));return{w:w,s:[...s]}}
 function srch(raw,f,lim,off){raw=raw.trim().replace(/[%_\\]/g,'');const t=tok(raw);
   return db.rpc('search_errors',Object.assign({p_words:t.w,p_syn:t.s,p_raw:raw,p_cat:'',p_machine:'',p_line:'',p_status:'',p_code:'',p_from:null,p_to:null,p_limit:lim,p_offset:off},f||{}))}
 function apply(){page=0;load()}
 function resetF(){['q','f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i).value='');apply()}
-async function load(){const my=++SEQ;const raw=$('q').value.trim();
-  const r=await srch(raw,{p_cat:$('f-cat').value,p_machine:$('f-mc').value.trim(),p_line:$('f-ln').value.trim(),p_status:$('f-st').value,p_code:$('f-cd').value.trim(),p_from:null,p_to:null},PER,page*PER);
-  if(my!==SEQ)return;
-  if(r.error){$('lst').innerHTML='<div class="empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'<br>Pastikan setup.sql, setup-tanpa-login.sql dan update-search.sql sudah dijalankan.</div>';return}
+function apply2(){page2=0;load('2')}
+function resetF2(){['q','f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i+'2').value='');apply2()}
+async function load(k){k=k||'';const M=k==='2';const my=M?++SEQM:++SEQ;const cur=()=>M?SEQM:SEQ;const pg=M?page2:page;const raw=$('q'+k).value.trim();
+  const r=await srch(raw,{p_cat:$('f-cat'+k).value,p_machine:$('f-mc'+k).value.trim(),p_line:$('f-ln'+k).value.trim(),p_status:$('f-st'+k).value,p_code:$('f-cd'+k).value.trim(),p_from:null,p_to:null},PER,pg*PER);
+  if(my!==cur())return;
+  if(r.error){$('lst'+k).innerHTML='<div class="empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'<br>Pastikan setup.sql, setup-tanpa-login.sql dan update-search.sql sudah dijalankan.</div>';return}
   let d=r.data;TOT=d.length?Number(d[0].total):0;
-  if(!IS_ADM&&d.length){const vm=await visMap(d.map(e=>e.id));if(my!==SEQ)return;if(vm){const before=d.length;d=d.filter(e=>vm[e.id]&&vm[e.id]!=='admin');TOT=Math.max(0,TOT-(before-d.length))}}
-  if(!d.length){$('lst').innerHTML='<div class="empty">Tidak ditemukan dokumentasi error yang cocok. Silakan periksa kata kunci atau catat error baru melalui menu Catat Error.<div class="bar" style="justify-content:center"><button class="btn" onclick="nav(\'cat\')">Ke Catat Error</button></div></div>';$('pg').innerHTML='';return}
-  $('lst').innerHTML='<table><tr><th>Error</th><th>Mesin / Line</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th></th></tr>'+d.map(e=>
+  if(!IS_ADM&&d.length){const vm=await visMap(d.map(e=>e.id));if(my!==cur())return;if(vm){const before=d.length;d=d.filter(e=>vm[e.id]&&vm[e.id]!=='admin');TOT=Math.max(0,TOT-(before-d.length))}}
+  if(!d.length){$('lst'+k).innerHTML='<div class="empty">Tidak ditemukan dokumentasi error yang cocok. Silakan periksa kata kunci atau catat error baru melalui menu Catat Error.<div class="bar" style="justify-content:center"><button class="btn" onclick="nav(\'cat\')">Ke Catat Error</button></div></div>';$('pg'+k).innerHTML='';return}
+  $('lst'+k).innerHTML='<table><tr><th>Error</th><th>Mesin / Line</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th></th></tr>'+d.map(e=>
    '<tr><td><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')
    +(raw?'<div class="sn"><b>Gejala:</b> '+esc((e.symptoms||'—').slice(0,140))+'<br><b>Penyebab terdokumentasi:</b> '+esc((e.cause_analysis||'—').slice(0,140))+'<br><b>Solusi sebelumnya:</b> '+esc((e.solution||'—').slice(0,140))+'<br><span class="mu">Skor kecocokan: '+Number(e.rank).toFixed(2)+' · verifikasi dulu pada kondisi mesin saat ini</span></div>':'')
    +'</td><td>'+esc(e.machine_name||'—')+'<div class="mu">'+esc(e.production_line||'')+'</div></td><td>'+esc(e.category||'—')+'</td><td>'+(e.occurred_at?new Date(e.occurred_at).toLocaleDateString('id-ID'):'—')+'</td><td><span class="tg '+(e.status==='In Progress'?'In':e.status)+'">'+e.status+'</span></td>'
    +'<td style="white-space:nowrap"><button class="btn g" onclick="detail(\''+e.id+'\')">Detail</button> <button class="btn g" onclick="pdfOf(\''+e.id+'\',0)">Preview PDF</button> <button class="btn g" onclick="pdfOf(\''+e.id+'\',1)">⬇ PDF</button></td></tr>').join('')+'</table>';
-  const n=Math.ceil(TOT/PER);$('pg').innerHTML='<button class="btn g" '+(page?'':'disabled')+' onclick="page--;load()">‹</button><span class="mu" style="align-self:center">Halaman '+(page+1)+' / '+n+' · '+TOT+' data</span><button class="btn g" '+(page+1<n?'':'disabled')+' onclick="page++;load()">›</button>'}
+  const n=Math.ceil(TOT/PER);$('pg'+k).innerHTML='<button class="btn g" '+(pg?'':'disabled')+' onclick="'+(M?'page2--;load(\'2\')':'page--;load()')+'">‹</button><span class="mu" style="align-self:center">Halaman '+(pg+1)+' / '+n+' · '+TOT+' data</span><button class="btn g" '+(pg+1<n?'':'disabled')+' onclick="'+(M?'page2++;load(\'2\')':'page++;load()')+'">›</button>'}
 async function full(id){const[e,a]=await Promise.all([db.from('machine_errors').select('*').eq('id',id).single(),db.from('error_attachments').select('*').eq('error_id',id).order('created_at')]);
   if(e.error)throw e.error;if(a.error)throw a.error;
   if(!IS_ADM&&e.data&&e.data.visibility==='admin')throw new Error('Error ini hanya bisa dilihat oleh Admin.');
   const ims=a.data.filter(x=>x.attachment_type!=='link'),lks=a.data.filter(x=>x.attachment_type==='link'),m={};
   if(ims.length){const s=await db.storage.from(BUCKET).createSignedUrls(ims.map(x=>x.file_path),3600);(s.data||[]).forEach(r=>{if(r.signedUrl)m[r.path]=r.signedUrl})}
   return{e:e.data,imgs:ims.map(x=>({src:m[x.file_path]||null,key:x.file_path,caption:x.caption,title:x.title,g:gkOf(x)})),lks}}
-async function detail(id){nav('det');const v=$('v-det');v.innerHTML='<div class="empty">Memuat…</div>';
+async function detail(id){if(!$('v-msn').classList.contains('hide'))FROM='msn';else if(!$('v-mes').classList.contains('hide'))FROM='mes';const FL=FROM==='msn'?'Error Mesin':'Error MES';nav('det');const v=$('v-det');v.innerHTML='<div class="empty">Memuat…</div>';
   try{const{e,imgs,lks}=await full(id);imgs.forEach(i=>{if(i.src)loadImg(i.src,i.key).catch(()=>{})});
-  v.innerHTML='<div class="crumb">Beranda / Error MES / Detail</div><h2>'+esc(e.title)+(e.error_code?' <span class="tg">'+esc(e.error_code)+'</span>':'')+'</h2><div class="bar" style="margin:0 0 12px"><button class="btn g" onclick="nav(\'mes\')">← Kembali ke Error MES</button><button class="btn g" onclick="pdfOf(\''+id+'\',0)">Preview PDF</button><button class="btn" onclick="pdfOf(\''+id+'\',1)">Download PDF</button>'+fsHtml()+'</div><div class="card"><dl class="dt">'
+  v.innerHTML='<div class="crumb">Beranda / '+FL+' / Detail</div><h2>'+esc(e.title)+(e.error_code?' <span class="tg">'+esc(e.error_code)+'</span>':'')+'</h2><div class="bar" style="margin:0 0 12px"><button class="btn g" onclick="nav(\''+FROM+'\')">← Kembali ke '+FL+'</button><button class="btn g" onclick="pdfOf(\''+id+'\',0)">Preview PDF</button><button class="btn" onclick="pdfOf(\''+id+'\',1)">Download PDF</button>'+fsHtml()+'</div><div class="card"><dl class="dt">'
    +Object.keys(LBL).filter(k=>k!=='title'&&k!=='error_code').map(k=>{let v=e[k];if(k==='occurred_at'&&v)v=new Date(v).toLocaleString('id-ID');return v?'<dt>'+LBL[k]+'</dt><dd>'+esc(v)+'</dd>':''}).join('')
    +'</dl></div>'+(imgs.length?'<div class="card"><h3>Foto Error</h3>'+grpImgs(imgs).map((g,n)=>'<div class="pf"><b>Step '+(n+1)+'</b>'+g.map(i=>i.src?'<a href="'+i.src+'" target="_blank"><img src="'+i.src+'" style="margin-bottom:6px"></a>':'<span class="mu">Foto tidak dapat diakses</span>').join('')+'<div class="sn">'+esc(g[0].caption||'Tidak ada keterangan')+'</div></div>').join('')+'</div>':'')
    +(lks.length?'<div class="card"><h3>Link Referensi</h3>'+lks.map(l=>'<p><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.title||l.url)+'</a><br><span class="mu">'+esc(l.caption||'')+'</span></p>').join('')+'</div>':'');
   }catch(x){v.innerHTML='<div class="empty" style="color:var(--red)">Gagal memuat: '+esc(x.message)+'</div>'}}
+
+/* ===== CARI SEMUA (pojok kanan atas) ===== */
+let GSEQ=0;
+function placeGs(){const t=innerWidth<=800?$('mtop'):$('gtop'),w=$('gsw');if(w.parentNode!==t)t.appendChild(w)}
+addEventListener('resize',placeGs);placeGs();
+document.addEventListener('click',e=>{if(!e.target.closest('#gsw'))$('gsr').classList.add('hide')});
+function gsKey(ev){if(ev.key==='Enter'){ev.preventDefault();gsAll()}else if(ev.key==='Escape'){$('gsr').classList.add('hide');ev.target.blur()}}
+async function gsearch(){const raw=$('gs').value.trim(),box=$('gsr');if(raw.length<2){box.classList.add('hide');return}
+  const my=++GSEQ;box.classList.remove('hide');box.innerHTML='<div class="mu" style="padding:12px">Mencari…</div>';
+  const r=await srch(raw,{},8,0);if(my!==GSEQ)return;
+  if(r.error){box.innerHTML='<div class="mu" style="padding:12px;color:var(--red)">Gagal memuat: '+esc(r.error.message)+'</div>';return}
+  let d=r.data;const tot=d.length?Number(d[0].total):0;
+  if(!IS_ADM&&d.length){const vm=await visMap(d.map(e=>e.id));if(my!==GSEQ)return;if(vm)d=d.filter(e=>vm[e.id]&&vm[e.id]!=='admin')}
+  if(!d.length){box.innerHTML='<div class="mu" style="padding:12px">Tidak ada error yang cocok dengan “'+esc(raw)+'”.</div>';return}
+  box.innerHTML=d.map(e=>'<div class="gi" onclick="gsOpen(\''+e.id+'\')"><b>'+esc(e.title)+'</b> '+(e.error_code?'<span class="tg">'+esc(e.error_code)+'</span>':'')+'<div class="mu">'+esc(e.machine_name||'—')+' · '+esc(e.category||'—')+' · '+esc(e.status||'')+'</div></div>').join('')
+   +'<div class="gf" onclick="gsAll()">Lihat semua hasil'+(tot>d.length?' ('+tot+')':'')+' di Error MES →</div>'}
+function gsOpen(id){$('gsr').classList.add('hide');detail(id)}
+function gsAll(){const raw=$('gs').value.trim();if(!raw)return;$('gsr').classList.add('hide');
+  ['f-cat','f-mc','f-ln','f-cd','f-st'].forEach(i=>$(i).value='');$('q').value=raw;page=0;nav('mes');scrollTo(0,0)}
 
 /* ===== PDF ===== */
 /* Foto diperkecil (maks 1400px, JPEG 80%) sebelum masuk PDF -> PDF kecil & cepat dibuat */
