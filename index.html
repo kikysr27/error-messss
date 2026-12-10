@@ -220,7 +220,7 @@ async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;
 function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
 let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2')if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2');if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
 
 
 /* ===== EDITOR FOTO ===== */
