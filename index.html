@@ -76,7 +76,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 #gsw{position:relative;width:340px;max-width:100%}#gsw input{border-radius:99px;padding:9px 14px;background:#fff}
 #gsr{position:absolute;right:0;top:calc(100% + 4px);width:min(560px,92vw);max-height:70vh;overflow:auto;background:#fff;color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);z-index:60}
 .gi{padding:9px 12px;border-bottom:1px solid var(--bd);cursor:pointer}.gi:hover{background:#eef3fb}.gi:last-child{border-bottom:0}.gf{padding:9px 12px;text-align:center;font-weight:700;color:var(--ac);cursor:pointer}.gf:hover{background:#eef3fb}.rl{display:block;font-size:11px;opacity:.75;margin-top:2px}
-.ru-only{display:none}body:not(.ru) .nv[data-v="catu"],body.ru .nv[data-v="cat"]{display:none!important}body.ru .ru-only{display:block}
+.ru-only{display:none}body.ru .nv[data-v="cat"]{display:none!important}body.cu .ru-only{display:block}body.cu #v-cat .vis,body.cu #v-cat button[onclick^="softDel"],body.cu #v-cat button[onclick^="delErr"]{display:none!important}body.ru .ru-only{display:block}
 </style>
 </head>
 <body>
@@ -136,7 +136,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 /* ===== KONFIGURASI: isi dengan URL & publishable/anon key project Supabase Anda (JANGAN service_role) ===== */
 const SUPABASE_URL='https://ngiiqkhcigcnolgmttet.supabase.co', SUPABASE_KEY='sb_publishable_DwDJFaJXAtScfghhl7_RmA_Ex_cMmgY';
 const BUCKET='error-attachments', MAXB=5*1024*1024, PER=10;
-const CATS=['Electrical','Mechanical','PLC','Sensor','Pneumatic','Hydraulic','Robot','Machine Vision','Network / Communication','Servo / Inverter','Other'];
+const CATS=['Electrical','Mechanical','PLC','Sensor','Pneumatic','Hydraulic','Robot','Machine Vision','Network / Communication','Servo / Inverter','MES','Other'];
 const FIELDS=[['Informasi Utama',[['title','Judul Error *','i'],['error_code','Kode Error','i'],['machine_name','Nama Mesin','i'],['production_line','Lokasi / Line Produksi','i'],['category','Kategori','c'],['occurred_at','Tanggal & Waktu Kejadian','d'],['status','Status Penanganan','s']]],
 ['Deskripsi Error',[['description','Deskripsi Error','t'],['symptoms','Gejala yang Ditemukan','t'],['alarm_message','Alarm / Pesan HMI / Controller','t']]],
 ['Analisis dan Solusi',[['cause_analysis','Analisis Penyebab','t'],['possible_causes','Kemungkinan Penyebab Lain','t'],['troubleshooting_steps','Langkah Troubleshooting','t'],['inspection_results','Hasil Pemeriksaan','t'],['solution','Solusi Perbaikan','t'],['verification_results','Hasil Setelah Perbaikan','t'],['additional_notes','Catatan Tambahan','t']]]];
@@ -219,8 +219,8 @@ async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;
   loadAcc();toast(e+(on?' dijadikan Admin Master':' diubah menjadi User (Catat Error, Error MES, Error Mesin & Keluar)'),async()=>{await db.rpc('set_admin',{p_email:e,p_on:!on});loadAcc()})}
 function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
-function nav(v){if(v==='catu')v='cat';if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&!IS_ADM?'catu':v))));if(v==='mes')load();if(v==='msn'){load('2');esearch('2')}if(v==='cat'){const t=IS_ADM?'Catat Error':'Catat Error User';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
+let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn'){load('2');esearch('2')}if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
 
 
 /* ===== EDITOR FOTO ===== */
