@@ -88,7 +88,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 <button class="gbtn" onclick="googleLogin()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button></div></div>
 <div id="gate" class="hide"><div class="card" id="gate-c"></div></div>
 <aside><h1>⚙️ Error MES<small>Smart Machine Error Database</small></h1>
-<div class="nv on" data-v="cat" onclick="nav('cat')"><span class="ni">📝</span><span class="nl">Catat Error</span></div><div class="nv" data-v="catu" onclick="nav('catu')"><span class="ni">✍️</span><span class="nl">Catat Error User</span></div><div class="nv" data-v="mes" onclick="nav('mes')"><span class="ni">🗂️</span><span class="nl">Error MES</span></div><div class="nv" data-v="msn" onclick="nav('msn')"><span class="ni">🛠️</span><span class="nl">Error Mesin</span></div><div class="nv" data-v="trash" onclick="nav('trash')"><span class="ni">🗑️</span><span class="nl"><span class="d">Tempat </span>Sampah</span></div><div class="nv hide" id="nv-acc" data-v="acc" onclick="nav('acc')"><span class="ni">👤</span><span class="nl">Akun <span id="pbadge" class="badge hide"></span></span></div><div class="nv lo" onclick="logout()"><span class="ni">🚪</span><span class="nl">Keluar<span class="d"> (Logout)</span></span></div>
+<div class="nv on" data-v="cat" onclick="nav('cat')"><span class="ni">📝</span><span class="nl">Catat Error</span></div><div class="nv" data-v="catu" onclick="nav('catu')"><span class="ni">✍️</span><span class="nl">Catat Error User</span></div><div class="nv" data-v="mes" onclick="nav('mes')"><span class="ni">🗂️</span><span class="nl">Error MES</span></div><div class="nv" data-v="msn" onclick="nav('msn')"><span class="ni">🛠️</span><span class="nl">Error Mesin</span></div><div class="nv" data-v="trash" onclick="nav('trash')"><span class="ni">🗑️</span><span class="nl"><span class="d">Tempat </span>Sampah</span></div><div class="nv hide" id="nv-acc" data-v="acc" onclick="nav('acc')"><span class="ni">👤</span><span class="nl">Akun <span id="pbadge" class="badge hide"></span></span></div><div class="nv hide" id="nv-act" data-v="act" onclick="nav('act')"><span class="ni">📊</span><span class="nl">Aktivitas User</span></div><div class="nv lo" onclick="logout()"><span class="ni">🚪</span><span class="nl">Keluar<span class="d"> (Logout)</span></span></div>
 <div id="usr"><span id="usr-e"></span></div></aside>
 <header id="mtop"><span>⚙️ Error MES</span><small id="usr-m"></small></header>
 <main>
@@ -100,7 +100,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 <div class="card hide" id="oldatt"></div>
 <div class="card"><h3>Foto Error</h3><input type="file" id="ph" accept="image/*" multiple onchange="addPh(this)"><p class="mu" style="margin:6px 0">Foto otomatis dikecilkan (maks 1920 px) agar upload lancar. Format JPG/PNG/WEBP/HEIC.</p><div id="phl"></div></div>
 <div class="card"><h3>Link Referensi</h3><div id="lkl"></div><button class="btn g" onclick="addLk()">+ Tambah Link</button></div>
-<div class="bar"><button class="btn" id="sv" onclick="save()">💾 Simpan Error</button><button class="btn g" onclick="prevForm()">👁️ Preview Dokumentasi</button><span class="fsw"></span><button class="btn g" onclick="resetForm()">Reset Form</button><button class="btn g" onclick="showLog()">🐞 Log Error</button></div><div class="card hide" id="elog" style="margin-top:12px"></div></section>
+<div class="bar"><button class="btn" id="sv" onclick="save()">💾 Simpan Error</button><button class="btn g" onclick="prevForm()">👁️ Preview Dokumentasi</button><span class="fsw"></span></div><div class="card hide" id="elog" style="margin-top:12px"></div></section>
 
 <section id="v-mes" class="hide"><div class="crumb">Beranda / Error MES</div><h2>Error MES</h2>
 <div class="card"><label>🔍 Smart Search (gejala, kode, mesin, penyebab, solusi…)</label><input id="q" placeholder="cth: servo tidak bergerak / AL-52" oninput="deb(apply)">
@@ -123,6 +123,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 
 <section id="v-trash" class="hide"></section>
 <section id="v-acc" class="hide"></section>
+<section id="v-act" class="hide"></section>
 <section id="v-det" class="hide"></section>
 </main>
 <div id="ied" class="hide"><div class="tb">
@@ -206,6 +207,23 @@ function fsView(v,imgs,fk){const f=decF(v);let h=f.t?esc(f.t):'';
   f.s.forEach((s,i)=>{const im=imgs.filter(x=>x.g===s.k);
     h+='<div class="pf stv"><b>'+stn(fk)+' '+(i+1)+'</b>'+im.map(x=>x.src?'<a href="'+x.src+'" target="_blank"><img src="'+x.src+'" style="margin-bottom:6px"></a>':'<span class="mu">Foto tidak dapat diakses</span>').join('')+(s.c?'<div class="sn">'+esc(s.c)+'</div>':'')+'</div>'});return h}
 function utSync(){Object.keys(OX).forEach(k=>{const x=$('e-'+k+'_x'),sl=$('e-'+k);if(!x||!sl)return;const a=sl.value===OX[k];x.classList.toggle('hide',!a);if(!a)x.value=''})}
+
+/* ===== AKTIVITAS USER (log login, Detail, Preview PDF, Download PDF) ===== */
+let LOGGED=false,ACTR=[],AF={u:'',a:''},ACTT=null;
+function logAct(a,id,d){try{if(!db||!ME)return;db.from('activity_log').insert({email:ME,action:a,target_id:id?String(id):null,detail:d||null}).then(r=>{if(r&&r.error)console.warn('log aktivitas:',r.error.message)},()=>{})}catch(_){}}
+async function loadAct(){if(!IS_ADM)return;const v=$('v-act');if(!ACTR.length)v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><div class="empty">Memuat…</div>';
+  const r=await db.from('activity_log').select('*').order('created_at',{ascending:false}).limit(1000);
+  if(r.error){v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><div class="card empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'<br>Pastikan activity-log.sql sudah dijalankan di Supabase SQL Editor.</div>';return}
+  ACTR=r.data||[];rAct();clearInterval(ACTT);ACTT=setInterval(()=>{if($('v-act').classList.contains('hide'))clearInterval(ACTT);else loadAct()},20000)}
+function rAct(){const v=$('v-act'),us=[...new Set(ACTR.map(x=>x.email))].sort(),ac=['Login','Detail','Preview PDF','Download PDF'];
+  const d=ACTR.filter(x=>(!AF.u||x.email===AF.u)&&(!AF.a||x.action===AF.a));
+  const last=new Map();ACTR.forEach(x=>{const o=last.get(x.email);if(o)o.n++;else last.set(x.email,{t:x.created_at,a:x.action,n:1})});
+  const cls={'Login':'tg Resolved','Detail':'tg','Preview PDF':'tg In','Download PDF':'tg Open'};
+  const opt=(a,cur)=>'<option value="">Semua</option>'+a.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
+  v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><p class="mu" style="margin-bottom:12px">Mencatat siapa yang login serta membuka <b>Detail</b>, <b>Preview PDF</b>, dan <b>Download PDF</b> beserta jamnya (1000 aktivitas terakhir). Halaman ini menyegarkan diri tiap 20 detik.</p>'
+   +'<div class="card"><h3>Terakhir aktif</h3><table><tr><th>User</th><th>Aktivitas terakhir</th><th>Waktu</th><th>Jumlah</th></tr>'+Array.from(last,e=>'<tr><td><b>'+esc(e[0])+'</b></td><td><span class="'+(cls[e[1].a]||'tg')+'">'+esc(e[1].a)+'</span></td><td>'+new Date(e[1].t).toLocaleString('id-ID')+'</td><td>'+e[1].n+'</td></tr>').join('')+'</table></div>'
+   +'<div class="card"><div class="g2 fg"><div><label>User</label><select onchange="AF.u=this.value;rAct()">'+opt(us,AF.u)+'</select></div><div><label>Aksi</label><select onchange="AF.a=this.value;rAct()">'+opt(ac,AF.a)+'</select></div></div><div class="bar"><button class="btn g" onclick="loadAct()">🔄 Muat ulang</button></div></div>'
+   +'<div class="card">'+(d.length?'<table><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Error yang dibuka</th></tr>'+d.slice(0,300).map(x=>'<tr><td style="white-space:nowrap">'+new Date(x.created_at).toLocaleString('id-ID')+'</td><td>'+esc(x.email)+'</td><td><span class="'+(cls[x.action]||'tg')+'">'+esc(x.action)+'</span></td><td>'+esc(x.detail||'—')+'</td></tr>').join('')+'</table>'+(d.length>300?'<p class="mu">Menampilkan 300 dari '+d.length+' aktivitas.</p>':''):'<div class="empty">Belum ada aktivitas.</div>')+'</div>'}
 function init(){
   if(SUPABASE_URL.startsWith('ISI_')){document.body.innerHTML='<div style="margin:60px auto;max-width:520px" class="card"><h2>Konfigurasi belum diisi</h2><p>Buka file ini, isi <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas &lt;script&gt;, lalu jalankan <b>setup.sql</b> di Supabase SQL Editor.</p></div>';return}
   db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -234,9 +252,10 @@ async function enter(ses){$('login').classList.add('hide');const em=(ses&&ses.us
   const u=r.data[0];if(u.status!=='approved'){gate(u.status,em);return}
   clearInterval(GT);GT=null;$('gate').classList.add('hide');
   ME=(em||'').toLowerCase();ROLE=u.role==='master'?'master':(u.role==='admin'?'admin':'user');IS_OWN=ROLE==='master';IS_ADM=ROLE!=='user';WM=IS_ADM?'':em; /* User biasa: PDF diberi watermark email. Ganti ke WM=em agar Admin juga */
+  if(!LOGGED){LOGGED=true;logAct('Login',null,null)}
   document.body.classList.toggle('ru',!IS_ADM);
   const RL={master:'Master Utama',admin:'Admin Master',user:'User'}[ROLE];$('usr-e').innerHTML=esc(em)+'<span class="rl">'+RL+'</span>';
-  if(IS_ADM){$('nv-acc').classList.remove('hide');pend();nav('cat');purgeExpired()}else nav('mes')}
+  if(IS_ADM){$('nv-acc').classList.remove('hide');$('nv-act').classList.remove('hide');pend();nav('cat');purgeExpired()}else nav('mes')}
 async function pend(){const r=await db.from('app_users').select('email',{count:'exact',head:true}).eq('status','pending');const b=$('pbadge');b.textContent=r.count||'';b.classList.toggle('hide',!r.count)}
 async function loadAcc(){const v=$('v-acc');
   const head='<div class="crumb">Beranda / Akun</div><h2>Akun & Perizinan</h2><p class="mu" style="margin-bottom:12px">Akun Google yang login harus disetujui dulu. <b>Centang Admin Master</b> = semua menu bisa dilihat. <b>Tidak dicentang (User)</b> = menu Catat Error (tambah, edit &amp; copy), Error MES, Error Mesin dan Keluar.'+(IS_OWN?'':' Hanya Master Utama yang bisa mengubah centang Admin Master.')+'</p>';
@@ -265,8 +284,8 @@ async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;
   loadAcc();toast(e+(on?' dijadikan Admin Master':' diubah menjadi User (Catat Error, Error MES, Error Mesin & Keluar)'),async()=>{await db.rpc('set_admin',{p_email:e,p_on:!on});loadAcc()})}
 function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
-let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2');if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc()}
+let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc','act'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc','act'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2');if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc();if(v==='act')loadAct()}
 
 
 /* ===== EDITOR FOTO ===== */
@@ -603,7 +622,7 @@ async function full(id){const[e,a]=await Promise.all([db.from('machine_errors').
   if(ims.length){const s=await db.storage.from(BUCKET).createSignedUrls(ims.map(x=>x.file_path),3600);(s.data||[]).forEach(r=>{if(r.signedUrl)m[r.path]=r.signedUrl})}
   return{e:e.data,imgs:ims.map(x=>({src:m[x.file_path]||null,key:x.file_path,caption:x.caption,title:x.title,g:gkOf(x)})),lks}}
 async function detail(id){if(!$('v-msn').classList.contains('hide'))FROM='msn';else if(!$('v-mes').classList.contains('hide'))FROM='mes';const FL=FROM==='msn'?'Error Mesin':'Error MES';nav('det');const v=$('v-det');v.innerHTML='<div class="empty">Memuat…</div>';
-  try{const{e,imgs,lks}=await full(id);const sk=stepKeysOf(e),gimgs=imgs.filter(i=>!sk.has(i.g));imgs.forEach(i=>{if(i.src)loadImg(i.src,i.key).catch(()=>{})});
+  try{const{e,imgs,lks}=await full(id);logAct('Detail',id,e.title);const sk=stepKeysOf(e),gimgs=imgs.filter(i=>!sk.has(i.g));imgs.forEach(i=>{if(i.src)loadImg(i.src,i.key).catch(()=>{})});
   v.innerHTML='<div class="crumb">Beranda / '+FL+' / Detail</div><h2>'+esc(e.title)+(e.error_code?' <span class="tg">'+esc(e.error_code)+'</span>':'')+'</h2><div class="bar" style="margin:0 0 12px"><button class="btn g" onclick="nav(\''+FROM+'\')">← Kembali ke '+FL+'</button><button class="btn g" onclick="pdfOf(\''+id+'\',0)">Preview PDF</button><button class="btn" onclick="pdfOf(\''+id+'\',1)">Download PDF</button>'+fsHtml()+'</div><div class="card"><dl class="dt">'
    +Object.keys(LBL).filter(k=>k!=='title'&&k!=='error_code').map(k=>{let v=e[k];if(k==='occurred_at'&&v)v=new Date(v).toLocaleString('id-ID');if(v&&STEPF.includes(k))return '<dt>'+LBL[k]+'</dt><dd>'+fsView(v,imgs,k)+'</dd>';return v?'<dt>'+LBL[k]+'</dt><dd>'+esc(v)+'</dd>':''}).join('')
    +'</dl></div>'+(gimgs.length?'<div class="card"><h3>Foto Error</h3>'+grpImgs(gimgs).map((g,n)=>'<div class="pf"><b>Step '+(n+1)+'</b>'+g.map(i=>i.src?'<a href="'+i.src+'" target="_blank"><img src="'+i.src+'" style="margin-bottom:6px"></a>':'<span class="mu">Foto tidak dapat diakses</span>').join('')+'<div class="sn">'+esc(g[0].caption||'Tidak ada keterangan')+'</div></div>').join('')+'</div>':'')
@@ -712,7 +731,7 @@ async function mkPdf(e,imgs,lks,idTxt){const{jsPDF}=window.jspdf;const d=new jsP
   if(fail.length)alert('Peringatan: foto berikut tidak dapat dimuat dan TIDAK masuk PDF:\n- '+fail.join('\n- '));
   return d}
 async function pdfOf(id,dl){let w=null;if(!dl){w=window.open('','_blank');if(w)w.document.write('<p style="font:16px sans-serif;padding:20px">Menyiapkan PDF…</p>')}
-  try{msg('Menyiapkan PDF…',true);const{e,imgs,lks}=await full(id);const ck=JSON.stringify([WM,PFS,e,imgs.map(i=>[i.key,i.caption]),lks.map(l=>[l.url,l.title,l.caption])]);let d=PDFC.get(id);if(!d||d.k!==ck){d=await mkPdf(e,imgs,lks,id.slice(0,8).toUpperCase());d.k=ck;PDFC.set(id,d);if(PDFC.size>6)PDFC.delete(PDFC.keys().next().value)}
+  try{msg('Menyiapkan PDF…',true);const{e,imgs,lks}=await full(id);logAct(dl?'Download PDF':'Preview PDF',id,e.title);const ck=JSON.stringify([WM,PFS,e,imgs.map(i=>[i.key,i.caption]),lks.map(l=>[l.url,l.title,l.caption])]);let d=PDFC.get(id);if(!d||d.k!==ck){d=await mkPdf(e,imgs,lks,id.slice(0,8).toUpperCase());d.k=ck;PDFC.set(id,d);if(PDFC.size>6)PDFC.delete(PDFC.keys().next().value)}
   if(dl)d.save((e.error_code?e.error_code+' - ':'')+e.title.replace(/[\\/:*?"<>|]/g,'')+'.pdf');else{const u=d.output('bloburl');if(w)w.location.href=u;else window.open(u)}
   $('msg').className='hide'}catch(x){if(w)w.close();msg('PDF gagal: '+(x.message||x))}}
 init();fsInit();
