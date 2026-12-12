@@ -141,8 +141,9 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 const SUPABASE_URL='https://ngiiqkhcigcnolgmttet.supabase.co', SUPABASE_KEY='sb_publishable_DwDJFaJXAtScfghhl7_RmA_Ex_cMmgY';
 const BUCKET='error-attachments', MAXB=5*1024*1024, PER=10;
 const CATS=['Electrical','Mechanical','PLC','Sensor','Pneumatic','Hydraulic','Robot','Machine Vision','Network / Communication','Servo / Inverter','MES','Other'];
+const OX={category:'Other',unit_type:'Another'};
 const OPTS={unit_type:['A','C','Another'],ev_no:['EV1','EV2']};
-const FIELDS=[['Informasi Utama',[['title','Judul Error *','i'],['error_code','Kode Error','i'],['machine_name','Nama / Nomor Mesin *','i'],['production_line','Lokasi / Line Produksi','i'],['category','Kategori *','c'],['unit_type','Type *','p'],['ev_no','EV *','p'],['occurred_at','Tanggal & Waktu Kejadian','d'],['status','Status Penanganan','s']]],
+const FIELDS=[['Informasi Utama',[['title','Judul Error *','i'],['error_code','Kode Error *','i'],['machine_name','Nama / Nomor Mesin *','i'],['production_line','Lokasi / Line Produksi *','i'],['category','Kategori *','c'],['unit_type','Type *','p'],['ev_no','EV *','p'],['occurred_at','Tanggal & Waktu Kejadian *','d'],['status','Status Penanganan *','s']]],
 ['Deskripsi Error',[['description','Deskripsi Error','t'],['symptoms','Gejala yang Ditemukan','t'],['alarm_message','Alarm / Pesan HMI / Controller','t']]],
 ['Analisis dan Solusi',[['cause_analysis','Analisis Penyebab','t'],['possible_causes','Kemungkinan Penyebab Lain','t'],['troubleshooting_steps','Langkah Troubleshooting','t'],['inspection_results','Hasil Pemeriksaan','t'],['solution','Solusi Perbaikan','t'],['verification_results','Hasil Setelah Perbaikan','t'],['additional_notes','Catatan Tambahan','t']]]];
 const LBL={};FIELDS.forEach(s=>s[1].forEach(f=>LBL[f[0]]=f[1].replace(' *','')));
@@ -204,13 +205,13 @@ function rFs(){STEPF.forEach(f=>{const c=$('fs-'+f);if(c)c.innerHTML=(ST[f]||[])
 function fsView(v,imgs,fk){const f=decF(v);let h=f.t?esc(f.t):'';
   f.s.forEach((s,i)=>{const im=imgs.filter(x=>x.g===s.k);
     h+='<div class="pf stv"><b>'+stn(fk)+' '+(i+1)+'</b>'+im.map(x=>x.src?'<a href="'+x.src+'" target="_blank"><img src="'+x.src+'" style="margin-bottom:6px"></a>':'<span class="mu">Foto tidak dapat diakses</span>').join('')+(s.c?'<div class="sn">'+esc(s.c)+'</div>':'')+'</div>'});return h}
-function utSync(){const x=$('e-unit_type_x');if(!x)return;const a=$('e-unit_type').value==='Another';x.classList.toggle('hide',!a);if(!a)x.value=''}
+function utSync(){Object.keys(OX).forEach(k=>{const x=$('e-'+k+'_x'),sl=$('e-'+k);if(!x||!sl)return;const a=sl.value===OX[k];x.classList.toggle('hide',!a);if(!a)x.value=''})}
 function init(){
   if(SUPABASE_URL.startsWith('ISI_')){document.body.innerHTML='<div style="margin:60px auto;max-width:520px" class="card"><h2>Konfigurasi belum diisi</h2><p>Buka file ini, isi <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas &lt;script&gt;, lalu jalankan <b>setup.sql</b> di Supabase SQL Editor.</p></div>';return}
   db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   $('form').innerHTML=FIELDS.map(s=>'<div class="card"><h3>'+s[0]+'</h3><div class="g2">'+s[1].map(f=>{const[k,l,t]=f;let h;
     if(t==='p')h='<select id="e-'+k+'"'+(k==='unit_type'?' onchange="utSync()"':'')+'><option value="">— pilih —</option>'+OPTS[k].map(c=>'<option>'+c+'</option>').join('')+'</select>'+(k==='unit_type'?'<input id="e-unit_type_x" class="hide" placeholder="Ketik type…" style="margin-top:6px">':'');
-    else if(t==='c')h='<select id="e-'+k+'"><option value="">— pilih —</option>'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>';
+    else if(t==='c')h='<select id="e-'+k+'" onchange="utSync()"><option value="">— pilih —</option>'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>'+'<input id="e-category_x" class="hide" placeholder="Ketik kategori…" style="margin-top:6px">';
     else if(t==='s')h='<select id="e-'+k+'"><option>Open</option><option>In Progress</option><option>Resolved</option></select>';
     else if(t==='d')h='<input type="datetime-local" id="e-'+k+'">';
     else if(t==='t')h='<textarea id="e-'+k+'"></textarea>'+(STEPF.includes(k)?'<div id="fs-'+k+'"></div><div class="fsa"><button type="button" class="btn g" onclick="addFs(\''+k+'\')">➕ Tambah '+STEPN[k]+'</button><span class="mu">opsional — tiap '+STEPN[k].toLowerCase()+' bisa diberi deskripsi &amp; foto</span></div>':'');else h='<input id="e-'+k+'">';
@@ -364,9 +365,9 @@ function rPh(){const off=oldGroups().length;$('phl').innerHTML=PH.map((g,i)=>'<d
 function addLk(){LK.push({url:'',title:'',caption:''});rLk()}
 function rLk(){$('lkl').innerHTML=LK.map((l,i)=>'<div class="lr"><input placeholder="https://…" value="'+esc(l.url)+'" oninput="LK['+i+'].url=this.value"><input placeholder="Judul referensi" value="'+esc(l.title)+'" oninput="LK['+i+'].title=this.value"><input placeholder="Keterangan" value="'+esc(l.caption)+'" oninput="LK['+i+'].caption=this.value"><button class="btn r" onclick="rmLk('+i+')">×</button></div>').join('')}
 function vUrl(u){try{const x=new URL(u);return x.protocol==='http:'||x.protocol==='https:'}catch(e){return false}}
-function formData(){const o={};FIELDS.forEach(s=>s[1].forEach(f=>{let v=$('e-'+f[0]).value.trim();if(f[0]==='occurred_at')v=v?new Date(v).toISOString():null;if(f[0]==='unit_type'&&v==='Another')v=$('e-unit_type_x').value.trim();if(STEPF.includes(f[0]))v=encF(f[0],v);o[f[0]]=v===''?null:v}));return o}
+function formData(){const o={};FIELDS.forEach(s=>s[1].forEach(f=>{let v=$('e-'+f[0]).value.trim();if(f[0]==='occurred_at')v=v?new Date(v).toISOString():null;if(OX[f[0]]&&v===OX[f[0]])v=$('e-'+f[0]+'_x').value.trim();if(STEPF.includes(f[0]))v=encF(f[0],v);o[f[0]]=v===''?null:v}));return o}
 let EID=null,OLD=[],DEL=[],ADD=[];
-function resetForm(){FIELDS.forEach(s=>s[1].forEach(f=>{$('e-'+f[0]).value=f[0]==='status'?'Open':''}));PH=[];LK=[];ST={};EID=null;OLD=[];DEL=[];ADD=[];rPh();addLk();rOld();$('ebanner').classList.add('hide');if($('e-unit_type_x'))$('e-unit_type_x').value='';utSync();$('sv').textContent='💾 Simpan Error'}
+function resetForm(){FIELDS.forEach(s=>s[1].forEach(f=>{$('e-'+f[0]).value=f[0]==='status'?'Open':''}));PH=[];LK=[];ST={};EID=null;OLD=[];DEL=[];ADD=[];rPh();addLk();rOld();$('ebanner').classList.add('hide');Object.keys(OX).forEach(k=>{if($('e-'+k+'_x'))$('e-'+k+'_x').value=''});utSync();$('sv').textContent='💾 Simpan Error'}
 /* Visibilitas: 'all' = semua (admin & user) bisa lihat, 'admin' = hanya admin. Butuh kolom machine_errors.visibility (lihat visibility.sql) */
 async function visMap(ids){if(!ids.length)return{};try{let r=await db.from('machine_errors').select('id,visibility,edit_mode,edit_emails').in('id',ids);
   if(r.error)r=await db.from('machine_errors').select('id,visibility').in('id',ids);
@@ -473,7 +474,7 @@ async function editErr(id){try{
   const e=await db.from('machine_errors').select('*').eq('id',id).single();if(e.error)throw e.error;
   const a=await db.from('error_attachments').select('*').eq('error_id',id).order('created_at');if(a.error)throw a.error;
   if(!canEditRow(e.data))throw new Error('Error ini dikunci / tidak diizinkan untuk Anda edit.');resetForm();EID=id;const d=e.data;
-  FIELDS.forEach(s=>s[1].forEach(f=>{let v=d[f[0]];if(f[0]==='occurred_at'&&v){const x=new Date(v);v=new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)}if(f[0]==='unit_type'&&v&&!OPTS.unit_type.includes(v)){$('e-unit_type_x').value=v;v='Another'}if(STEPF.includes(f[0])){const df=decF(v);v=df.t;ST[f[0]]=df.s.map(z=>({k:z.k,c:z.c,nf:[]}))}$('e-'+f[0]).value=v||(f[0]==='status'?'Open':'')}));
+  FIELDS.forEach(s=>s[1].forEach(f=>{let v=d[f[0]];if(f[0]==='occurred_at'&&v){const x=new Date(v);v=new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)}if(OX[f[0]]&&v&&!(f[0]==='category'?CATS:OPTS[f[0]]).includes(v)){$('e-'+f[0]+'_x').value=v;v=OX[f[0]]}if(STEPF.includes(f[0])){const df=decF(v);v=df.t;ST[f[0]]=df.s.map(z=>({k:z.k,c:z.c,nf:[]}))}$('e-'+f[0]).value=v||(f[0]==='status'?'Open':'')}));
   utSync();
   await Promise.all(a.data.map(async x=>{if(x.attachment_type==='image'){try{const u=await db.storage.from(BUCKET).createSignedUrl(x.file_path,3600);x.src=u.data?u.data.signedUrl:''}catch(_){x.src=''}}}));
   a.data.forEach(x=>OLD.push(x));
@@ -523,7 +524,7 @@ async function restoreErr(id,title,at){if(!IS_ADM){return}const r=await db.from(
   toast('“'+title+'” dipulihkan',async()=>{await db.from('machine_errors').update({deleted_at:at}).eq('id',id);loadTrash();esearch()})}
 function permDel(id,title){if(!confirm('HAPUS PERMANEN "'+(title||'error ini')+'"?\n\nFoto dan datanya akan hilang selamanya dan tidak bisa dikembalikan.'))return;PEND.add(id);loadTrash();
   toast('“'+title+'” dihapus permanen dalam 10 detik',()=>{PEND.delete(id);loadTrash()},async()=>{const r=await purgeOne(id);PEND.delete(id);if(r.error)msg('Gagal hapus permanen: '+r.error.message);loadTrash()})}
-async function save(){const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');if(!o.category)return msg('Kategori wajib dipilih.');if(!o.machine_name)return msg('Nama / Nomor Mesin wajib diisi.');if(!o.unit_type)return msg('Type wajib diisi (pilih A / C, atau pilih Another lalu ketik).');if(!o.ev_no)return msg('EV wajib dipilih (EV1 / EV2).');o.status=o.status||'Open';
+async function save(){const o=formData();if(!o.title)return msg('Judul Error wajib diisi.');if(!o.error_code)return msg('Kode Error wajib diisi (isi "-" jika tidak ada kode).');if(!o.category)return msg('Kategori wajib diisi (jika memilih Other, ketik kategorinya).');if(!o.production_line)return msg('Lokasi / Line Produksi wajib diisi.');if(!o.occurred_at)return msg('Tanggal & Waktu Kejadian wajib diisi.');if(!o.machine_name)return msg('Nama / Nomor Mesin wajib diisi.');if(!o.unit_type)return msg('Type wajib diisi (pilih A / C, atau pilih Another lalu ketik).');if(!o.ev_no)return msg('EV wajib dipilih (EV1 / EV2).');o.status=o.status||'Open';
   const lks=LK.filter(l=>l.url.trim());for(const l of lks)if(!vUrl(l.url.trim()))return msg('URL tidak valid: '+l.url);
   const b=$('sv'),isNew=!EID,old=b.textContent;b.disabled=true;b.textContent='Menyimpan…';let id=EID,up=[],step='Memeriksa sesi login',warn='';
   try{
