@@ -214,16 +214,48 @@ function logAct(a,id,d){try{if(!db||!ME)return;db.from('activity_log').insert({e
 async function loadAct(){if(!IS_ADM)return;const v=$('v-act');if(!ACTR.length)v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><div class="empty">Memuat…</div>';
   const r=await db.from('activity_log').select('*').order('created_at',{ascending:false}).limit(1000);
   if(r.error){v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><div class="card empty" style="color:var(--red)">Gagal memuat: '+esc(r.error.message)+'<br>Pastikan activity-log.sql sudah dijalankan di Supabase SQL Editor.</div>';return}
-  ACTR=r.data||[];rAct();clearInterval(ACTT);ACTT=setInterval(()=>{if($('v-act').classList.contains('hide'))clearInterval(ACTT);else loadAct()},20000)}
+  ACTR=r.data||[];ACSEL=new Set([...ACSEL].filter(id=>ACTR.some(x=>x.id===id)));rAct();clearInterval(ACTT);ACTT=setInterval(()=>{if($('v-act').classList.contains('hide'))clearInterval(ACTT);else loadAct()},20000)}
+const actFil=()=>ACTR.filter(x=>(!AF.u||x.email===AF.u)&&(!AF.a||x.action===AF.a));
+let ACSEL=new Set(),AVIS=[];
+function acUpd(){document.querySelectorAll('.ack').forEach(c=>c.checked=ACSEL.has(+c.dataset.id));const n=$('acn');if(n)n.textContent=ACSEL.size;const b=$('acdel');if(b)b.disabled=!ACSEL.size;const a=$('acall');if(a)a.checked=AVIS.length>0&&AVIS.every(id=>ACSEL.has(id))}
+function acOne(c){c.checked?ACSEL.add(+c.dataset.id):ACSEL.delete(+c.dataset.id);acUpd()}
+function acAll(c){AVIS.forEach(id=>c.checked?ACSEL.add(id):ACSEL.delete(id));acUpd()}
+async function delAct(){if(!IS_ADM)return;const ids=[...ACSEL];if(!ids.length)return;
+  if(!confirm('Hapus '+ids.length+' catatan aktivitas terpilih?\n\nTidak bisa dikembalikan.'))return;
+  const r=await db.from('activity_log').delete().in('id',ids).select('id');
+  if(r.error)return msg('Gagal menghapus: '+r.error.message);
+  const gone=new Set((r.data||[]).map(x=>x.id));ACTR=ACTR.filter(x=>!gone.has(x.id));ACSEL=new Set([...ACSEL].filter(id=>!gone.has(id)));rAct();
+  if(gone.size<ids.length)msg('Hanya '+gone.size+' dari '+ids.length+' yang terhapus (ditolak izin). Jalankan ulang activity-log.sql di Supabase.');else msg(gone.size+' catatan aktivitas dihapus.',true)}
+async function expAct(){if(!IS_ADM)return;const rows=ACSEL.size?ACTR.filter(x=>ACSEL.has(x.id)):actFil();if(!rows.length)return msg('Tidak ada aktivitas untuk diekspor.');
+  try{msg('Menyiapkan PDF…',true);await loadCjk(rows.map(x=>x.detail||'').join(''));
+    const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true}),W=297,M=12,cols=[['Waktu',M,42],['User',M+42,64],['Aksi',M+106,30],['Error yang dibuka',M+136,W-M-(M+136)]],LH=4.4,FS=8.5;let y=0;
+    const hdr=()=>{d.setFillColor(18,48,90);d.rect(M,y-4.5,W-2*M,6.5,'F');d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(255);cols.forEach(c=>d.text(c[0],c[1]+1.5,y));d.setTextColor(20);y+=6};
+    d.setFillColor(18,48,90);d.rect(0,0,W,14,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(12);d.text('Laporan Aktivitas User',M,9);
+    d.setTextColor(60);d.setFont('helvetica','normal');d.setFontSize(9);y=21;
+    d.text('Diekspor oleh: '+ME+'  |  '+new Date().toLocaleString('id-ID'),M,y);y+=5;
+    d.text('Filter: User = '+(AF.u||'Semua')+', Aksi = '+(AF.a||'Semua')+(ACSEL.size?' (hanya baris terpilih)':'')+'  |  Total: '+rows.length+' aktivitas',M,y);y+=9;hdr();
+    rows.forEach((x,i)=>{const txt=x.detail||'-',cv=needCv(txt),mw=cols[3][2]-3;let lines;
+      if(cv)lines=cvWrap(txt,FS,'normal',mw);else{d.setFont('helvetica','normal');d.setFontSize(FS);lines=d.splitTextToSize(txt,mw)}
+      const h=Math.max(1,lines.length)*LH+1.8;if(y+h>196){d.addPage();y=16;hdr()}
+      if(i%2){d.setFillColor(243,246,251);d.rect(M,y-3.8,W-2*M,h,'F')}
+      d.setFont('helvetica','normal');d.setFontSize(FS);d.setTextColor(20);
+      d.text(new Date(x.created_at).toLocaleString('id-ID'),cols[0][1]+1.5,y);
+      d.text(d.splitTextToSize(x.email||'',cols[1][2]-3)[0]||'',cols[1][1]+1.5,y);
+      d.setFont('helvetica','bold');d.text(String(x.action),cols[2][1]+1.5,y);d.setFont('helvetica','normal');
+      let yy=y;lines.forEach(l=>{if(cv){const im=cvLine(l,FS,'normal',[20,20,20]);d.addImage(im.d,'PNG',cols[3][1]+1.5,yy-im.base,im.w,im.h)}else d.text(l,cols[3][1]+1.5,yy);yy+=LH});y+=h});
+    const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setFont('helvetica','normal');d.setTextColor(120);d.text('Halaman '+i+' / '+n,W-M,205,{align:'right'})}
+    d.save('Aktivitas User - '+new Date().toISOString().slice(0,10)+'.pdf');$('msg').className='hide'}catch(x){msg('Export gagal: '+(x.message||x))}}
 function rAct(){const v=$('v-act'),us=[...new Set(ACTR.map(x=>x.email))].sort(),ac=['Login','Detail','Preview PDF','Download PDF'];
-  const d=ACTR.filter(x=>(!AF.u||x.email===AF.u)&&(!AF.a||x.action===AF.a));
+  const d=actFil(),vis=d.slice(0,300);AVIS=vis.map(x=>x.id);
   const last=new Map();ACTR.forEach(x=>{const o=last.get(x.email);if(o)o.n++;else last.set(x.email,{t:x.created_at,a:x.action,n:1})});
   const cls={'Login':'tg Resolved','Detail':'tg','Preview PDF':'tg In','Download PDF':'tg Open'};
   const opt=(a,cur)=>'<option value="">Semua</option>'+a.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('');
-  v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><p class="mu" style="margin-bottom:12px">Mencatat siapa yang login serta membuka <b>Detail</b>, <b>Preview PDF</b>, dan <b>Download PDF</b> beserta jamnya (1000 aktivitas terakhir). Halaman ini menyegarkan diri tiap 20 detik.</p>'
+  v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><p class="mu" style="margin-bottom:12px">Hanya Admin Master yang bisa melihat, menghapus, dan mengekspor halaman ini. Mencatat siapa yang login serta membuka <b>Detail</b>, <b>Preview PDF</b>, dan <b>Download PDF</b> beserta jamnya (1000 aktivitas terakhir). Menyegarkan diri tiap 20 detik.</p>'
    +'<div class="card"><h3>Terakhir aktif</h3><table><tr><th>User</th><th>Aktivitas terakhir</th><th>Waktu</th><th>Jumlah</th></tr>'+Array.from(last,e=>'<tr><td><b>'+esc(e[0])+'</b></td><td><span class="'+(cls[e[1].a]||'tg')+'">'+esc(e[1].a)+'</span></td><td>'+new Date(e[1].t).toLocaleString('id-ID')+'</td><td>'+e[1].n+'</td></tr>').join('')+'</table></div>'
-   +'<div class="card"><div class="g2 fg"><div><label>User</label><select onchange="AF.u=this.value;rAct()">'+opt(us,AF.u)+'</select></div><div><label>Aksi</label><select onchange="AF.a=this.value;rAct()">'+opt(ac,AF.a)+'</select></div></div><div class="bar"><button class="btn g" onclick="loadAct()">🔄 Muat ulang</button></div></div>'
-   +'<div class="card">'+(d.length?'<table><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Error yang dibuka</th></tr>'+d.slice(0,300).map(x=>'<tr><td style="white-space:nowrap">'+new Date(x.created_at).toLocaleString('id-ID')+'</td><td>'+esc(x.email)+'</td><td><span class="'+(cls[x.action]||'tg')+'">'+esc(x.action)+'</span></td><td>'+esc(x.detail||'—')+'</td></tr>').join('')+'</table>'+(d.length>300?'<p class="mu">Menampilkan 300 dari '+d.length+' aktivitas.</p>':''):'<div class="empty">Belum ada aktivitas.</div>')+'</div>'}
+   +'<div class="card"><div class="g2 fg"><div><label>User</label><select onchange="AF.u=this.value;rAct()">'+opt(us,AF.u)+'</select></div><div><label>Aksi</label><select onchange="AF.a=this.value;rAct()">'+opt(ac,AF.a)+'</select></div></div>'
+   +'<div class="bar"><button class="btn g" onclick="loadAct()">🔄 Muat ulang</button><button class="btn g" onclick="expAct()">📄 Export PDF</button><button class="btn r" id="acdel" onclick="delAct()" disabled>🗑️ Hapus Terpilih (<span id="acn">0</span>)</button></div><p class="mu" style="margin-top:6px">Export PDF memakai baris yang dicentang; kalau tidak ada yang dicentang, semua hasil filter yang diekspor.</p></div>'
+   +'<div class="card">'+(d.length?'<table><tr><th style="width:34px"><input type="checkbox" id="acall" style="width:auto" title="Pilih semua yang tampil" onchange="acAll(this)"></th><th>Waktu</th><th>User</th><th>Aksi</th><th>Error yang dibuka</th></tr>'+vis.map(x=>'<tr><td><input type="checkbox" class="ack" data-id="'+x.id+'" style="width:auto" onchange="acOne(this)"></td><td style="white-space:nowrap">'+new Date(x.created_at).toLocaleString('id-ID')+'</td><td>'+esc(x.email)+'</td><td><span class="'+(cls[x.action]||'tg')+'">'+esc(x.action)+'</span></td><td>'+esc(x.detail||'—')+'</td></tr>').join('')+'</table>'+(d.length>300?'<p class="mu">Menampilkan 300 dari '+d.length+' aktivitas (export PDF memuat semuanya).</p>':''):'<div class="empty">Belum ada aktivitas.</div>')+'</div>';
+  acUpd()}
 function init(){
   if(SUPABASE_URL.startsWith('ISI_')){document.body.innerHTML='<div style="margin:60px auto;max-width:520px" class="card"><h2>Konfigurasi belum diisi</h2><p>Buka file ini, isi <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas &lt;script&gt;, lalu jalankan <b>setup.sql</b> di Supabase SQL Editor.</p></div>';return}
   db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
