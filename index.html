@@ -424,7 +424,7 @@ async function visMap(ids){if(!ids.length)return{};try{let r=await db.from('mach
   if(r.error)r=await db.from('machine_errors').select('id,visibility').in('id',ids);
   if(r.error)return null;const m={};r.data.forEach(x=>{m[x.id]=x.visibility||'all';EDM[x.id]={mode:x.edit_mode||'all',emails:x.edit_emails||[]}});return m}catch(_){return null}}
 /* Kunci edit: 'all' = semua boleh edit, 'locked' = tidak ada yang bisa edit, 'custom' = hanya email tertentu */
-function canEditRow(d){const mode=(d&&d.edit_mode)||'all';if(mode==='all')return true;if(mode==='locked')return false;return((d&&d.edit_emails)||[]).map(x=>String(x).toLowerCase()).includes(ME)}
+function canEditRow(d){if(IS_ADM)return true;const mode=(d&&d.edit_mode)||'all';if(mode==='all')return true;if(mode==='locked')return false;return((d&&d.edit_emails)||[]).map(x=>String(x).toLowerCase()).includes(ME)}
 function canEdit(id){const m=EDM[id];return canEditRow(m?{edit_mode:m.mode,edit_emails:m.emails}:null)}
 function edBtn(id){return canEdit(id)?'<button class="btn g" onclick="editErr(\''+id+'\')">✏️ Edit</button>':'<button class="btn g" disabled title="Error ini dikunci, tidak bisa diedit">🔒 Edit</button>'}
 function lockSel(id){const m=EDM[id]||{mode:'all',emails:[]};
