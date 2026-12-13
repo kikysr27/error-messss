@@ -219,12 +219,14 @@ const actFil=()=>ACTR.filter(x=>(!AF.u||x.email===AF.u)&&(!AF.a||x.action===AF.a
 let ACSEL=new Set(),AVIS=[];
 function acUpd(){document.querySelectorAll('.ack').forEach(c=>c.checked=ACSEL.has(+c.dataset.id));const n=$('acn');if(n)n.textContent=ACSEL.size;const b=$('acdel');if(b)b.disabled=!ACSEL.size;const a=$('acall');if(a)a.checked=AVIS.length>0&&AVIS.every(id=>ACSEL.has(id))}
 function acOne(c){c.checked?ACSEL.add(+c.dataset.id):ACSEL.delete(+c.dataset.id);acUpd()}
+function acSelAll(){actFil().forEach(x=>ACSEL.add(x.id));acUpd()}
+function acNone(){ACSEL=new Set();acUpd()}
 function acAll(c){AVIS.forEach(id=>c.checked?ACSEL.add(id):ACSEL.delete(id));acUpd()}
 async function delAct(){if(!IS_ADM)return;const ids=[...ACSEL];if(!ids.length)return;
   if(!confirm('Hapus '+ids.length+' catatan aktivitas terpilih?\n\nTidak bisa dikembalikan.'))return;
-  const r=await db.from('activity_log').delete().in('id',ids).select('id');
-  if(r.error)return msg('Gagal menghapus: '+r.error.message);
-  const gone=new Set((r.data||[]).map(x=>x.id));ACTR=ACTR.filter(x=>!gone.has(x.id));ACSEL=new Set([...ACSEL].filter(id=>!gone.has(id)));rAct();
+  const gone=new Set();let er=null;msg('Menghapus…',true);
+  for(let i=0;i<ids.length&&!er;i+=100){const r=await db.from('activity_log').delete().in('id',ids.slice(i,i+100)).select('id');if(r.error)er=r.error;else(r.data||[]).forEach(x=>gone.add(x.id))}
+  if(er&&!gone.size)return msg('Gagal menghapus: '+er.message);ACTR=ACTR.filter(x=>!gone.has(x.id));ACSEL=new Set([...ACSEL].filter(id=>!gone.has(id)));rAct();
   if(gone.size<ids.length)msg('Hanya '+gone.size+' dari '+ids.length+' yang terhapus (ditolak izin). Jalankan ulang activity-log.sql di Supabase.');else msg(gone.size+' catatan aktivitas dihapus.',true)}
 async function expAct(){if(!IS_ADM)return;const rows=ACSEL.size?ACTR.filter(x=>ACSEL.has(x.id)):actFil();if(!rows.length)return msg('Tidak ada aktivitas untuk diekspor.');
   try{msg('Menyiapkan PDF…',true);await loadCjk(rows.map(x=>x.detail||'').join(''));
@@ -253,7 +255,7 @@ function rAct(){const v=$('v-act'),us=[...new Set(ACTR.map(x=>x.email))].sort(),
   v.innerHTML='<div class="crumb">Beranda / Aktivitas User</div><h2>Aktivitas User</h2><p class="mu" style="margin-bottom:12px">Hanya Admin Master yang bisa melihat, menghapus, dan mengekspor halaman ini. Mencatat siapa yang login serta membuka <b>Detail</b>, <b>Preview PDF</b>, dan <b>Download PDF</b> beserta jamnya (1000 aktivitas terakhir). Menyegarkan diri tiap 20 detik.</p>'
    +'<div class="card"><h3>Terakhir aktif</h3><table><tr><th>User</th><th>Aktivitas terakhir</th><th>Waktu</th><th>Jumlah</th></tr>'+Array.from(last,e=>'<tr><td><b>'+esc(e[0])+'</b></td><td><span class="'+(cls[e[1].a]||'tg')+'">'+esc(e[1].a)+'</span></td><td>'+new Date(e[1].t).toLocaleString('id-ID')+'</td><td>'+e[1].n+'</td></tr>').join('')+'</table></div>'
    +'<div class="card"><div class="g2 fg"><div><label>User</label><select onchange="AF.u=this.value;rAct()">'+opt(us,AF.u)+'</select></div><div><label>Aksi</label><select onchange="AF.a=this.value;rAct()">'+opt(ac,AF.a)+'</select></div></div>'
-   +'<div class="bar"><button class="btn g" onclick="loadAct()">🔄 Muat ulang</button><button class="btn g" onclick="expAct()">📄 Export PDF</button><button class="btn r" id="acdel" onclick="delAct()" disabled>🗑️ Hapus Terpilih (<span id="acn">0</span>)</button></div><p class="mu" style="margin-top:6px">Export PDF memakai baris yang dicentang; kalau tidak ada yang dicentang, semua hasil filter yang diekspor.</p></div>'
+   +'<div class="bar"><button class="btn g" onclick="acSelAll()">☑️ Pilih Semua ('+d.length+')</button><button class="btn g" onclick="acNone()">Batal Pilih</button><button class="btn g" onclick="loadAct()">🔄 Muat ulang</button><button class="btn g" onclick="expAct()">📄 Export PDF</button><button class="btn r" id="acdel" onclick="delAct()" disabled>🗑️ Hapus Terpilih (<span id="acn">0</span>)</button></div><p class="mu" style="margin-top:6px">Export PDF memakai baris yang dicentang; kalau tidak ada yang dicentang, semua hasil filter yang diekspor.</p></div>'
    +'<div class="card">'+(d.length?'<table><tr><th style="width:34px"><input type="checkbox" id="acall" style="width:auto" title="Pilih semua yang tampil" onchange="acAll(this)"></th><th>Waktu</th><th>User</th><th>Aksi</th><th>Error yang dibuka</th></tr>'+vis.map(x=>'<tr><td><input type="checkbox" class="ack" data-id="'+x.id+'" style="width:auto" onchange="acOne(this)"></td><td style="white-space:nowrap">'+new Date(x.created_at).toLocaleString('id-ID')+'</td><td>'+esc(x.email)+'</td><td><span class="'+(cls[x.action]||'tg')+'">'+esc(x.action)+'</span></td><td>'+esc(x.detail||'—')+'</td></tr>').join('')+'</table>'+(d.length>300?'<p class="mu">Menampilkan 300 dari '+d.length+' aktivitas (export PDF memuat semuanya).</p>':''):'<div class="empty">Belum ada aktivitas.</div>')+'</div>';
   acUpd()}
 function init(){
