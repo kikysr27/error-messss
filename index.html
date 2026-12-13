@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Error MES — Database Error Mesin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* Pemuat library Supabase dengan beberapa cadangan CDN. Versi 2.58.0 = satu file (tanpa file chunk tambahan yang bisa gagal dimuat). */
+window.loadSB=function(){return new Promise(function(res,rej){
+  var U=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js','https://unpkg.com/@supabase/supabase-js@2.58.0/dist/umd/supabase.js','https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js','https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js'],i=0;
+  (function next(){
+    if(window.supabase&&window.supabase.createClient)return res();
+    if(i>=U.length)return rej(new Error('Library Supabase gagal dimuat dari semua sumber'));
+    var s=document.createElement('script');s.src=U[i++];
+    s.onload=function(){(window.supabase&&window.supabase.createClient)?res():next()};
+    s.onerror=function(){s.remove();next()};
+    document.head.appendChild(s)})()})};
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -87,7 +98,7 @@ body.ru .nv[data-v="trash"],body.ru .nv[data-v="acc"]{display:none!important}bod
 <body>
 <div id="login" class="hide"><div class="card"><h2>⚙️ Error MES</h2><p class="mu">Masuk menggunakan akun Google Anda.</p>
 <button class="gbtn" onclick="googleLogin()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button></div></div>
-<div id="gate" class="hide"><div class="card" id="gate-c"></div></div>
+<div id="gate"><div class="card" id="gate-c"><h2>⏳ Memuat…</h2><p class="mu">Menyiapkan aplikasi, mohon tunggu.</p></div></div>
 <aside><h1>⚙️ Error MES<small>Smart Machine Error Database</small></h1>
 <div class="nv on" data-v="cat" onclick="nav('cat')"><span class="ni">📝</span><span class="nl">Catat Error</span></div><div class="nv" data-v="catu" onclick="nav('catu')"><span class="ni">✍️</span><span class="nl">Catat Error User</span></div><div class="nv" data-v="pdf" onclick="nav('pdf')"><span class="ni">📄</span><span class="nl">Menu PDF</span></div><div class="nv" data-v="mes" onclick="nav('mes')"><span class="ni">🗂️</span><span class="nl">Error MES</span></div><div class="nv" data-v="msn" onclick="nav('msn')"><span class="ni">🛠️</span><span class="nl">Error Mesin</span></div><div class="nv" data-v="trash" onclick="nav('trash')"><span class="ni">🗑️</span><span class="nl"><span class="d">Tempat </span>Sampah</span></div><div class="nv hide" id="nv-acc" data-v="acc" onclick="nav('acc')"><span class="ni">👤</span><span class="nl">Akun <span id="pbadge" class="badge hide"></span></span></div><div class="nv hide" id="nv-act" data-v="act" onclick="nav('act')"><span class="ni">📊</span><span class="nl">Aktivitas User</span></div><div class="nv lo" onclick="logout()"><span class="ni">🚪</span><span class="nl">Keluar<span class="d"> (Logout)</span></span></div>
 <div id="usr"><span id="usr-e"></span></div></aside>
@@ -291,7 +302,7 @@ function init(){
     return '<div style="'+(t==='t'?'grid-column:1/-1':'')+'"><label>'+l+'</label>'+h+'</div>'}).join('')+'</div></div>').join('');
   $('f-cat').innerHTML='<option value="">MES</option>';$('f-cat').disabled=true;$('f-cat2').innerHTML='<option value="">Semua (selain MES)</option>'+CATS.filter(c=>c!=='MES').map(c=>'<option>'+c+'</option>').join('');
   addLk();if(innerWidth<=800){$('flt').open=false;$('flt2').open=false}
-  db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else $('login').classList.remove('hide')});
+  db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else{$('gate').classList.add('hide');$('login').classList.remove('hide')}}).catch(e=>bootFail('Gagal memeriksa sesi login: '+(e.message||e)));
   db.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&$('login').classList.contains('hide')===false)enter(ses)});
 }
 let ME='',EDM={},GT=null,ROLE='user',IS_ADM=false,IS_OWN=false,WM='';
@@ -337,7 +348,7 @@ async function accDel(email){if(!IS_ADM){return}const g=await db.from('app_users
 async function setAdm(cb){if(!IS_ADM){return}const e=cb.dataset.e,on=cb.checked;cb.disabled=true;const r=await db.rpc('set_admin',{p_email:e,p_on:on});
   if(r.error){cb.checked=!on;cb.disabled=false;return msg('Gagal: '+r.error.message)}
   loadAcc();toast(e+(on?' dijadikan Admin Master':' diubah menjadi User (Catat Error, Error MES, Error Mesin & Keluar)'),async()=>{await db.rpc('set_admin',{p_email:e,p_on:!on});loadAcc()})}
-function googleLogin(){db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
+function googleLogin(){if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|; wv\)|GSA\//i.test(navigator.userAgent)){msg('Google tidak mengizinkan login dari browser dalam-aplikasi (WhatsApp/Instagram/dll). Buka link ini di Chrome atau Safari.')}db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(r=>{if(r.error)msg('Login Google gagal: '+r.error.message)})}
 function logout(){db.auth.signOut().then(()=>location.reload())}
 let CU=false;function nav(v){if(v==='catu'){CU=true;v='cat'}else if(v==='cat')CU=!IS_ADM;if(!IS_ADM)CU=true;document.body.classList.toggle('cu',CU&&v==='cat');if(!IS_ADM&&['trash','acc','act'].includes(v))v='mes';if(v==='mes'||v==='msn')FROM=v;['cat','mes','msn','det','trash','acc','act','pdf'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===(v==='det'?FROM:(v==='cat'&&CU?'catu':v))));if(v==='mes')load();if(v==='msn')load('2');if(v==='cat'){const t=CU?'Catat Error User':'Catat Error';$('cat-h').textContent=t;$('cat-cr').textContent='Beranda / '+t;esearch('')}if(v==='trash')loadTrash();if(v==='acc')loadAcc();if(v==='act')loadAct()}
@@ -680,9 +691,4 @@ async function full(id){const[e,a]=await Promise.all([db.from('machine_errors').
   if(!IS_ADM&&e.data&&e.data.visibility==='admin')throw new Error('Error ini hanya bisa dilihat oleh Admin.');
   const ims=a.data.filter(x=>x.attachment_type!=='link'&&x.attachment_type!=='pdf'),lks=a.data.filter(x=>x.attachment_type==='link'),pf=a.data.filter(x=>x.attachment_type==='pdf'),m={},pm={};
   if(ims.length){const s=await db.storage.from(BUCKET).createSignedUrls(ims.map(x=>x.file_path),3600);(s.data||[]).forEach(r=>{if(r.signedUrl)m[r.path]=r.signedUrl})}
-  if(pf.length){const s=await db.storage.from(BUCKET).createSignedUrls(pf.map(x=>x.file_path),3600);(s.data||[]).forEach(r=>{if(r.signedUrl)pm[r.path]=r.signedUrl})}
-  const pdfs=pf.map(x=>{const u=pm[x.file_path]||null,n=x.title||'dokumen.pdf';return{name:n,url:u,dl:u?u+(u.indexOf('?')>=0?'&':'?')+'download='+encodeURIComponent(n):null}});
-  return{pdfs,e:e.data,imgs:ims.map(x=>({src:m[x.file_path]||null,key:x.file_path,caption:x.caption,title:x.title,g:gkOf(x)})),lks}}
-async function detail(id){if(!$('v-msn').classList.contains('hide'))FROM='msn';else if(!$('v-mes').classList.contains('hide'))FROM='mes';const FL=FROM==='msn'?'Error Mesin':'Error MES';nav('det');const v=$('v-det');v.innerHTML='<div class="empty">Memuat…</div>';
-  try{const{e,imgs,lks,pdfs}=await full(id);logAct('Detail',id,e.title);const sk=stepKeysOf(e),gimgs=imgs.filter(i=>!sk.has(i.g));imgs.forEach(i=>{if(i.src)loadImg(i.src,i.key).catch(()=>{})});
-  v.innerHTML='<div class="crumb">Beranda / '+FL+' / Detail</div><h2>'+esc(e.title)+(e.error_code?' <span class="tg">'+esc(e.error_code)+'</span>':'')+'</h2><div class="bar" style="margin:0 0 12px"><button class="btn g" onclick="nav(\''+FROM+'\')">← Kembali ke '+FL+'</button><button class="btn g" onclick="pdfOf(\''+id+'\',0)">Preview PDF</button><button class="btn" onclick="pdfOf(\''+id+'\',1)">Download PDF</button>'+
+  if(pf.length){const s=await db.storage.from(BUCKET).createSignedUrls(pf.map(x=>x.file_path),3600);(s.data||[]).
