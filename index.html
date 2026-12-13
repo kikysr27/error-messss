@@ -292,7 +292,7 @@ function rAct(){const v=$('v-act'),us=[...new Set(ACTR.map(x=>x.email))].sort(),
   acUpd()}
 function init(){
   if(SUPABASE_URL.startsWith('ISI_')){document.body.innerHTML='<div style="margin:60px auto;max-width:520px" class="card"><h2>Konfigurasi belum diisi</h2><p>Buka file ini, isi <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b> di bagian atas &lt;script&gt;, lalu jalankan <b>setup.sql</b> di Supabase SQL Editor.</p></div>';return}
-  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{lock:async(n,t,fn)=>await fn()}});bootStep('memeriksa sesi login');
   $('form').innerHTML=FIELDS.map(s=>'<div class="card"><h3>'+s[0]+'</h3><div class="g2">'+s[1].map(f=>{const[k,l,t]=f;let h;
     if(t==='p')h='<select id="e-'+k+'"'+(k==='unit_type'?' onchange="utSync()"':'')+'><option value="">— pilih —</option>'+OPTS[k].map(c=>'<option>'+c+'</option>').join('')+'</select>'+(k==='unit_type'?'<input id="e-unit_type_x" class="hide" placeholder="Ketik type…" style="margin-top:6px">':'');
     else if(t==='c')h='<select id="e-'+k+'" onchange="utSync()"><option value="">— pilih —</option>'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>'+'<input id="e-category_x" class="hide" placeholder="Ketik kategori…" style="margin-top:6px">';
@@ -302,7 +302,7 @@ function init(){
     return '<div style="'+(t==='t'?'grid-column:1/-1':'')+'"><label>'+l+'</label>'+h+'</div>'}).join('')+'</div></div>').join('');
   $('f-cat').innerHTML='<option value="">MES</option>';$('f-cat').disabled=true;$('f-cat2').innerHTML='<option value="">Semua (selain MES)</option>'+CATS.filter(c=>c!=='MES').map(c=>'<option>'+c+'</option>').join('');
   addLk();if(innerWidth<=800){$('flt').open=false;$('flt2').open=false}
-  db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session);else{$('gate').classList.add('hide');$('login').classList.remove('hide')}}).catch(e=>bootFail('Gagal memeriksa sesi login: '+(e.message||e)));
+  withTO(db.auth.getSession(),10000,'memeriksa sesi login').then(r=>{if(r.data.session)enter(r.data.session);else{$('gate').classList.add('hide');$('login').classList.remove('hide')}}).catch(e=>bootFail('Gagal memeriksa sesi login: '+(e.message||e)));
   db.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT')location.reload();else if(ev==='SIGNED_IN'&&$('login').classList.contains('hide')===false)enter(ses)});
 }
 let ME='',EDM={},GT=null,ROLE='user',IS_ADM=false,IS_OWN=false,WM='';
@@ -313,7 +313,7 @@ function gate(st,info){const c=$('gate-c');$('gate').classList.remove('hide');
   else{clearInterval(GT);GT=null;c.innerHTML='<h2>⚠️ Gagal</h2><p>'+esc(info)+'</p><div class="bar">'+out+'</div>'}}
 function recheck(){db.auth.getSession().then(r=>{if(r.data.session)enter(r.data.session)})}
 async function enter(ses){$('login').classList.add('hide');const em=(ses&&ses.user&&ses.user.email)||'';$('usr-e').textContent=em;$('usr-m').textContent=em;
-  const r=await db.rpc('register_me');
+  bootStep('memeriksa izin akun');const r=await withTO(db.rpc('register_me'),15000,'memeriksa izin akun').catch(e=>({error:e}));
   if(r.error||!r.data||!r.data.length){gate('err','Gagal memeriksa izin akun: '+(r.error?r.error.message:'data kosong')+'. Pastikan master.sql sudah dijalankan.');return}
   const u=r.data[0];if(u.status!=='approved'){gate(u.status,em);return}
   clearInterval(GT);GT=null;$('gate').classList.add('hide');
@@ -690,5 +690,4 @@ async function full(id){const[e,a]=await Promise.all([db.from('machine_errors').
   if(e.error)throw e.error;if(a.error)throw a.error;
   if(!IS_ADM&&e.data&&e.data.visibility==='admin')throw new Error('Error ini hanya bisa dilihat oleh Admin.');
   const ims=a.data.filter(x=>x.attachment_type!=='link'&&x.attachment_type!=='pdf'),lks=a.data.filter(x=>x.attachment_type==='link'),pf=a.data.filter(x=>x.attachment_type==='pdf'),m={},pm={};
-  if(ims.length){const s=await db.storage.from(BUCKET).createSignedUrls(ims.map(x=>x.file_path),3600);(s.data||[]).forEach(r=>{if(r.signedUrl)m[r.path]=r.signedUrl})}
-  if(pf.length){const s=await db.storage.from(BUCKET).createSignedUrls(pf.map(x=>x.file_path),3600);(s.data||[]).
+  if(ims.length){const s=await db.storage.from(BUCKET).createSignedUrls(ims.map(
